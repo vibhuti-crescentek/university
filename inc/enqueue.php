@@ -35,5 +35,18 @@ function university_enqueue_assets() {
 			'strategy'  => 'defer',
 		)
 	);
+
+	wp_localize_script(
+		'university-main',
+		'universityTheme',
+		array(
+			'i18n' => array(
+				/* translators: %s: form field label. */
+				'required' => __( '%s is required.', 'university' ),
+				'email'    => __( 'Enter a valid email address.', 'university' ),
+				'phone'    => __( 'Enter a valid phone number.', 'university' ),
+			),
+		)
+	);
 }
 add_action( 'wp_enqueue_scripts', 'university_enqueue_assets' );
