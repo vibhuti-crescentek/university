@@ -16,6 +16,7 @@ function university_option_definitions() {
 	return array(
 		'university_external_label' => array( __( 'Header link label', 'university' ), 'University of Aberdeen UK', 'text', 'sanitize_text_field' ),
 		'university_external_url'   => array( __( 'Header link URL', 'university' ), 'https://www.abdn.ac.uk', 'url', 'esc_url_raw' ),
+		'university_apply_url'      => array( __( 'Apply now URL (programme pages; empty uses the header link URL)', 'university' ), '', 'url', 'esc_url_raw' ),
 		'university_address'        => array( __( 'Address', 'university' ), "The University of Aberdeen\nIndia Location,\nMumbai", 'textarea', 'sanitize_textarea_field' ),
 		'university_phone'          => array( __( 'Phone number', 'university' ), '+91-1212121212', 'text', 'sanitize_text_field' ),
 		'university_social_x'       => array( __( 'X (Twitter) URL', 'university' ), 'https://twitter.com', 'url', 'esc_url_raw' ),
