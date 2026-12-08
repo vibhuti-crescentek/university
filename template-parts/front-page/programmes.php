@@ -2,7 +2,7 @@
 /**
  * Home: "Our Programmes" cards (Undergraduate / Postgraduate).
  *
- * The links point at the programme-type archives added in the frontend step.
+ * The links point at the programme-type archives (/programmes/undergraduate/ etc.).
  *
  * @package University
  */
@@ -14,13 +14,13 @@ $university_programmes = array(
 		'title' => __( 'Undergraduate Programmes', 'university' ),
 		'image' => 'programme-ug.png',
 		'alt'   => __( 'Hands typing on a laptop with AI graphics', 'university' ),
-		'url'   => home_url( '/programmes/undergraduate/' ),
+		'url'   => university_program_type_url( 'undergraduate' ),
 	),
 	array(
 		'title' => __( 'Postgraduate Programmes', 'university' ),
 		'image' => 'programme-pg.png',
 		'alt'   => __( 'Businesswoman and professor presenting in a seminar', 'university' ),
-		'url'   => home_url( '/programmes/postgraduate/' ),
+		'url'   => university_program_type_url( 'postgraduate' ),
 	),
 );
 ?>

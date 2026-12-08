@@ -186,6 +186,18 @@
 			);
 		}
 
+		function preselect(id, value) {
+			var field = form && value ? form.querySelector('#' + id) : null;
+			if (!field) return;
+			Array.prototype.some.call(field.options, function (option) {
+				if (option.value === value) {
+					field.value = value;
+					return true;
+				}
+				return false;
+			});
+		}
+
 		function open(trigger) {
 			if (closeTimer) {
 				clearTimeout(closeTimer);
@@ -193,6 +205,12 @@
 			}
 			lastTrigger = trigger || document.activeElement;
 			setNavOpen(false);
+
+			// "Enquire now" on a programme page preselects that programme and its level.
+			if (trigger && trigger.getAttribute) {
+				preselect('level-interest', trigger.getAttribute('data-level'));
+				preselect('prog-interest', trigger.getAttribute('data-programme'));
+			}
 
 			modal.removeAttribute('hidden');
 			void modal.offsetHeight; // Reflow so the opening transition runs.
