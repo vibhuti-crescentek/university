@@ -1,0 +1,40 @@
+# AI Tools and Prompts
+
+The brief allows AI tools as long as they are listed with the prompts used. Every change made with their help was reviewed, tested locally and merged through a pull request.
+
+## Tools
+
+| Tool | Used for |
+|------|----------|
+| **Claude Code** (Anthropic, Claude Opus model), in VS Code | Planning each step, writing and reviewing code, running WP-CLI, builds, linting and browser tests, writing commit messages, PR descriptions and README sections |
+| **ChatGPT** | Documentation support |
+
+## Claude Code prompts
+
+Prompts were given step by step, following the plan in `TASK-UNDERSTANDING.md`. Short replies to Claude's questions are included where they changed what was done.
+
+| Step | Prompt |
+|------|--------|
+| 1–2 | "check WordPress_Practical.zip and WordPress_Practical.pdf also i created task understanding md file and start working on Step 2" |
+| 1–2 | Replies to Claude's questions: "Redo via PR", "Yes, delete and recreate", "Push and open PR" |
+| 2 | "Continue" |
+| 2 | "add theme screenshot" |
+| 3 | "start working on step 3" |
+| 3 | "Merge both PRs now" |
+| 4 | "merge PR 3 and start step 4" |
+| 4 | "Install Node LTS via winget" |
+| 5 | "merge pr 4 and start step 5" |
+| 6 | "merge pr 5 and start step 6" |
+| 8 | "merge pr 6 and start step 8" |
+| 7 | "merge pr 7 and start step 7" |
+
+Each "start step N" prompt pointed Claude to that step of the plan and to the matching section of the brief. Claude then:
+
+1. proposed the approach;
+2. implemented it on a `feature/*` branch;
+3. tested it (WP-CLI, `curl`, headless-browser scripts, lint, build);
+4. opened the pull request for review.
+
+## ChatGPT prompts
+
+_To be added: the prompts used for documentation support._
