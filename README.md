@@ -22,6 +22,7 @@ I chose a **classic theme** because:
 ```
 university/
 ├── style.css                 # Theme header only
+├── screenshot.png            # 1200×900 preview shown in Appearance → Themes
 ├── functions.php             # Loads the files in inc/
 ├── header.php                # <head>, logo, primary navigation, opens <main>
 ├── footer.php                # Footer, lead-form popup, closes <main>
