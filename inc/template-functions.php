@@ -161,7 +161,7 @@ function university_mobile_nav_cta() {
  */
 function university_default_primary_links() {
 	return array(
-		array( __( 'Study', 'university' ), home_url( '/#programmes' ) ),
+		array( __( 'Study', 'university' ), get_post_type_archive_link( 'program' ) ? get_post_type_archive_link( 'program' ) : home_url( '/#programmes' ) ),
 		array( __( 'Admission', 'university' ), home_url( '/#register-interest' ) ),
 		array( __( 'About Us', 'university' ), home_url( '/#why-aberdeen' ) ),
 		array( __( 'Alumni', 'university' ), home_url( '/#alumni' ) ),
@@ -173,12 +173,16 @@ function university_default_primary_links() {
  * Fallback for the primary menu: prints the links from the design.
  */
 function university_primary_menu_fallback() {
+	$programmes = get_post_type_archive_link( 'program' );
+	$in_section = is_post_type_archive( 'program' ) || is_tax( 'program-type' ) || is_singular( 'program' );
+
 	echo '<ul class="nav__list">';
 	foreach ( university_default_primary_links() as $link ) {
 		printf(
-			'<li class="nav__item"><a href="%1$s" class="nav__link">%2$s</a></li>',
+			'<li class="nav__item"><a href="%1$s" class="nav__link"%3$s>%2$s</a></li>',
 			esc_url( $link[1] ),
-			esc_html( $link[0] )
+			esc_html( $link[0] ),
+			$in_section && $link[1] === $programmes ? ' aria-current="page"' : ''
 		);
 	}
 	echo university_mobile_nav_cta(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside the helper.

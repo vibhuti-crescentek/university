@@ -44,12 +44,17 @@ university/
 ├── footer.php                # Footer, lead-form popup, closes <main>
 ├── front-page.php            # Home page, one template part per section
 ├── index.php                 # Fallback for posts, pages, archives, search and 404
+├── archive-program.php       # /programmes/ (all programs, grouped by type)
+├── taxonomy-program-type.php # /programmes/{type}/
+├── single-program.php        # /programmes/{program}/
 ├── inc/
 │   ├── setup.php             # Theme supports, menus, <head> meta
 │   ├── enqueue.php           # Styles and scripts
 │   ├── customizer.php        # Contact details and external links
 │   ├── template-functions.php# Asset/image/logo helpers, menu helpers
 │   ├── cpt-program.php       # program CPT, program-type taxonomy, default terms, rewrite flush
+│   ├── rewrites.php          # Shared /programmes/{slug}/ routing, term links, slug-conflict guards
+│   ├── programmes.php        # Listing queries, program card helper, titles, REST listing endpoint
 │   ├── meta-program.php      # register_post_meta() fields and their sanitizers
 │   ├── admin-program-meta.php# "Program details" meta box: mount point, assets, secure save
 │   └── cli-seeder.php        # wp university seed-programs
@@ -59,11 +64,15 @@ university/
 │   ├── use-save-guard.js     # Blocks saving while there are errors
 │   ├── admin.scss            # Custom styles, scoped to .upm
 │   └── components/           # ProgramMetaApp, SectionCard, TextField, ImagePicker
+├── src/interactivity/        # Programme filter store (Interactivity API script module)
 ├── build/                    # Compiled by @wordpress/scripts (committed)
 ├── package.json
 ├── template-parts/
 │   ├── front-page/           # Home sections (split and cta are reused with args)
-│   └── lead-popup.php        # "Register your interest" popup and thank-you screen
+│   ├── lead-popup.php        # "Register your interest" popup and thank-you screen
+│   ├── programmes-listing.php# Listing page: hero, breadcrumbs, filter, results, states
+│   ├── program-card.php      # Reusable program card
+│   └── breadcrumbs.php       # Breadcrumb trail
 └── assets/
     ├── css/main.css
     ├── js/main.js
@@ -117,6 +126,66 @@ The core Custom Fields box is removed for programs, so the meta is edited in one
 
 > In recent WordPress versions the block editor shows meta boxes in a collapsible **Meta Boxes** pane at the bottom of the editor. Open it to edit the program details.
 
+## Programmes front end
+
+### URLs
+
+| URL | Shows |
+|-----|-------|
+| `/programmes/` | All programs, one section per type, each with its own heading |
+| `/programmes/undergraduate/`, `/programmes/postgraduate/` | Programs of one type |
+| `/programmes/{program-slug}/` | Single program |
+
+Types and programs share the `/programmes/` base. One rewrite rule (`inc/rewrites.php`) captures the segment, and a `request` filter decides: a program-type slug wins, otherwise it is a program. To keep the two from colliding:
+
+- a program can't take a type's slug (it gets `-2`, `-3`, …), and a type can't take a program's slug;
+- `feed`, `page`, `embed` and the other words WordPress uses under an archive are reserved.
+
+Other routing details:
+
+- `/programmes/page/2/` and similar return 404 instead of a duplicate listing.
+- Old `/programme-type/{slug}/` URLs redirect (301) to `/programmes/{slug}/`.
+- Rules are flushed automatically when `UNIVERSITY_REWRITE_VERSION` changes or the theme is activated.
+
+Titles and breadcrumbs follow the context:
+
+| Page | Title | Breadcrumbs |
+|------|-------|-------------|
+| `/programmes/` | "Programmes" | Home › Programmes |
+| A type page | "Undergraduate Programmes" | Home › Programmes › Undergraduate |
+| A program | Program title | Home › Programmes › {Type} › {Program} |
+
+### Program card
+
+`university_program_card( $post_id, $args )` prints `template-parts/program-card.php`. The card shows the image, title, academic year and duration only.
+
+- **Layout:** the grid is 3 columns on desktop, 2 on tablet (≤ 992px) and 1 on mobile (≤ 640px).
+- **One link per card:** the title link is stretched over the whole card, so screen readers and keyboard users meet a single link, and the whole card shows a focus ring.
+- **Images:** card images are decorative (`alt=""`) because the title names the program.
+- **Fast queries:** thumbnails are primed in one query, so a card adds no queries of its own.
+
+### Filter (Interactivity API)
+
+The filter (All / Undergraduate / Postgraduate) uses the `university/programmes` store in `src/interactivity/programmes-filter.js`, loaded as a script module.
+
+- **Works without JavaScript.** Each filter is a real link to its URL. The server renders the page with the directives already applied (`wp_interactivity_process_directives()`), so the heading, active filter and breadcrumb are correct before any script runs.
+- **No page reload.** A click updates the heading, breadcrumb, active filter and document title at once. It then loads the cards from **`GET /wp-json/programs/v1/listing?type=`** (bonus). The endpoint renders the same card template, so the markup is identical. Responses are cached per filter, so each filter is fetched at most once.
+- **History.** The URL changes with `history.pushState`, and Back/Forward restore the filter.
+- **Loading state:** a spinner is shown, the results are dimmed with `aria-busy`, and a status message is announced. An empty type shows an empty state with a link back to all programmes.
+- **Safe fallbacks:**
+  - Ctrl/Cmd/Shift-click is left to the browser.
+  - If the request fails, the browser follows the link.
+- **Results container.** The cards' container sits outside the interactive regions, so its HTML can be swapped without fighting hydration.
+
+### Single program
+
+The page shows:
+
+- the featured image, title, a link to the program type, the academic year, the duration, the content and the content sections (image, title, description);
+- **Back to programmes**;
+- **Apply now**, a link to the Customizer option *Apply now URL*. When that option is empty it uses the header link URL, and the `university_program_apply_url` filter can change it;
+- **Enquire now**, a button that opens the lead-form popup with the program and its level already selected. The popup's program list comes from the published programs.
+
 ## Git workflow
 
 `main → uat → dev → feature/*`. Each feature branch is created from `dev` and merged through a pull request.
@@ -127,3 +196,4 @@ The core Custom Fields box is removed for programs, so the meta is edited in one
 | `feature/theme-setup` | Classic theme, home page, lead-form popup and thank-you screen |
 | `feature/cpt-setup` | Program CPT, taxonomy and terms, meta registration, WP-CLI seeder |
 | `feature/admin-ui` | React "Program details" meta box with repeater, media picker and secure save |
+| `feature/frontend` | `/programmes` routes, program card, listing and single templates, Interactivity API filter with REST endpoint |
