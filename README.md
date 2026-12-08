@@ -15,7 +15,14 @@ I chose a **classic theme** because:
 1. Install WordPress 6.5+ (PHP 7.4+). LocalWP was used for development.
 2. Clone this repository into `wp-content/themes/university`.
 3. Activate **University** under Appearance → Themes.
-4. Optional: set the logo, contact details and social links under Appearance → Customize → Site details, and assign menus to the Primary, Footer quick links and Footer legal links locations. Until menus are assigned, the links from the design are shown.
+4. Create the sample content (10 programs, 5 per type, with featured images, meta and content sections):
+
+   ```
+   wp university seed-programs
+   ```
+
+   The command is safe to run again: existing programs are skipped. `--force` overwrites them with the sample data, and `--reset` deletes them. The images come from the theme's `assets/images/` and are imported into the Media Library once.
+5. Optional: set the logo, contact details and social links under Appearance → Customize → Site details, and assign menus to the Primary, Footer quick links and Footer legal links locations. Until menus are assigned, the links from the design are shown.
 
 ## Folder structure
 
@@ -32,7 +39,10 @@ university/
 │   ├── setup.php             # Theme supports, menus, <head> meta
 │   ├── enqueue.php           # Styles and scripts
 │   ├── customizer.php        # Contact details and external links
-│   └── template-functions.php# Asset/image/logo helpers, menu helpers
+│   ├── template-functions.php# Asset/image/logo helpers, menu helpers
+│   ├── cpt-program.php       # program CPT, program-type taxonomy, default terms, rewrite flush
+│   ├── meta-program.php      # register_post_meta() fields and their sanitizers
+│   └── cli-seeder.php        # wp university seed-programs
 ├── template-parts/
 │   ├── front-page/           # Home sections (split and cta are reused with args)
 │   └── lead-popup.php        # "Register your interest" popup and thank-you screen
@@ -48,6 +58,20 @@ university/
 - **Lead form.** The brief asks for the popup and the thank-you screen only, so submissions are validated in the browser and then show the thank-you screen; they are not stored or emailed. Any element with `data-open-lead-form`, or a menu link to `#register-interest`, opens the popup.
 - **Accessibility additions** beyond the static build: skip link, visible focus rings, focus trap and focus return in the popup, inline error messages linked with `aria-describedby`, closed mobile menu removed from the tab order, slider pauses on focus and respects reduced motion.
 
+## Programs content model
+
+| Item | Details |
+|------|---------|
+| Post type | `program` (label "Programs"), archive and rewrite slug `programmes`, REST base `programs` |
+| Taxonomy | `program-type`, hierarchical, REST base `program-types`. Terms **Undergraduate** and **Postgraduate** are created automatically |
+| `academic_year` | string, e.g. `2025-26` |
+| `duration` | string, e.g. `3 Years` |
+| `content_sections` | array of `{ title: string, description: string, image: int }` (attachment ID, `0` for none), at most 20 rows |
+
+All meta is registered with `register_post_meta()` and `show_in_rest => true`. Writes require `edit_post` on the program. `content_sections` has a strict REST schema (`additionalProperties: false`) and a sanitizer that drops unknown keys and empty rows, allows safe HTML in descriptions (`wp_kses_post`), and keeps an image only if the ID is an image attachment.
+
+Rewrite rules are flushed once whenever `UNIVERSITY_REWRITE_VERSION` changes and after the theme is activated (`after_switch_theme`), because themes have no activation hook.
+
 ## Git workflow
 
 `main → uat → dev → feature/*`. Each feature branch is created from `dev` and merged through a pull request.
@@ -56,3 +80,4 @@ university/
 |--------|---------|
 | `feature/task-understanding` | `TASK-UNDERSTANDING.md` |
 | `feature/theme-setup` | Classic theme, home page, lead-form popup and thank-you screen |
+| `feature/cpt-setup` | Program CPT, taxonomy and terms, meta registration, WP-CLI seeder |
