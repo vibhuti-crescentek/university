@@ -403,7 +403,7 @@ npm run test:e2e   # endpoint tests against http://university.local (or WP_BASE_
 
 ## Git workflow
 
-`main → uat → dev → feature/*`. Each feature branch was created from the latest `dev` and merged through a pull request, one branch per plan step, with small `feat:`/`fix:`/`docs:`/`test:` commits. Nothing was pushed to `dev`, `uat` or `main` directly. `node_modules/` and logs are never committed; `build/` is, so the theme works without a build.
+`main → uat → dev → feature/*`. The repository started with only `main`; `uat` was created from `main`, and `dev` from `uat`. Each feature branch was created from the latest `dev` and merged through a pull request, one branch per plan step, with small `feat:`/`fix:`/`docs:`/`test:` commits. Nothing was pushed to `dev`, `uat` or `main` directly. `node_modules/` and logs are never committed; `build/` is, so the theme works without a build.
 
 | PR | Branch → base | Content |
 |----|---------------|---------|
@@ -415,8 +415,17 @@ npm run test:e2e   # endpoint tests against http://university.local (or WP_BASE_
 | #6 | `feature/tracking` → `dev` | `data-track` on every link and button, delegated sendBeacon listener, validated REST endpoint, daily JSON Lines log |
 | #7 | `feature/bonus` → `dev` | Transient caching, JSON-LD, WP-Cron log cleanup, unit and e2e tests |
 | #8 | `feature/release-docs` → `dev` | Final README, AI prompts document |
-| – | `dev` → `uat` | Release candidate for testing |
-| – | `uat` → `main` | Production release |
+| #9 | `dev` → `uat` | Release 1: PRs #1–#8 |
+| #10 | `uat` → `main` | Release 1 to production |
+| #11 | `feature/ai-prompts` → `dev` | Final prompts in `AI-PROMPTS.md` |
+| #12 | `feature/review-fixes` → `dev` | Review against the brief: block the unrelated WordPress.org "University" theme update, program name as image alt text |
+| #13 | `dev` → `uat` | Release 2: PRs #11–#12 |
+| #14 | `uat` → `main` | Release 2 to production |
+| #15 | `feature/git-workflow-docs` → `dev` | This table |
+| #16 | `dev` → `uat` | Release 3: PR #15 |
+| #17 | `uat` → `main` | Release 3 to production |
+
+Every feature branch is kept on GitHub after merging, so the history of each step stays visible.
 
 ## Deliverables
 
