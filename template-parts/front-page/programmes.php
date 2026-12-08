@@ -1,0 +1,56 @@
+<?php
+/**
+ * Home: "Our Programmes" cards (Undergraduate / Postgraduate).
+ *
+ * The links point at the programme-type archives added in the frontend step.
+ *
+ * @package University
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+$university_programmes = array(
+	array(
+		'title' => __( 'Undergraduate Programmes', 'university' ),
+		'image' => 'programme-ug.png',
+		'alt'   => __( 'Hands typing on a laptop with AI graphics', 'university' ),
+		'url'   => home_url( '/programmes/undergraduate/' ),
+	),
+	array(
+		'title' => __( 'Postgraduate Programmes', 'university' ),
+		'image' => 'programme-pg.png',
+		'alt'   => __( 'Businesswoman and professor presenting in a seminar', 'university' ),
+		'url'   => home_url( '/programmes/postgraduate/' ),
+	),
+);
+?>
+<section class="section section--navy" id="programmes" aria-labelledby="programmes-heading">
+	<div class="container">
+		<header class="section-heading text-center">
+			<h2 class="section-title text-gold" id="programmes-heading"><?php esc_html_e( 'Our Programmes', 'university' ); ?></h2>
+			<span class="heading-gold-line underline-block"></span>
+		</header>
+
+		<div class="cards-grid cards-grid--2col">
+			<?php foreach ( $university_programmes as $university_programme ) : ?>
+				<article class="programme-card">
+					<div class="programme-card__media">
+						<?php university_image( $university_programme['image'], $university_programme['alt'], 616, 343, array( 'class' => 'programme-card__img' ) ); ?>
+					</div>
+					<div class="programme-card__body">
+						<h3 class="programme-card__title"><?php echo esc_html( $university_programme['title'] ); ?></h3>
+						<span class="gold-underline underline-block"></span>
+						<p class="programme-card__desc"><?php esc_html_e( 'Lorem Ipsum dolor sit amet, consectetur adipiscing elit. Vestibulum ante tortor.', 'university' ); ?></p>
+						<div class="programme-card__footer">
+							<a href="<?php echo esc_url( $university_programme['url'] ); ?>" class="programme-card__link">
+								<?php esc_html_e( 'See More', 'university' ); ?>
+								<span class="screen-reader-text"><?php echo esc_html( $university_programme['title'] ); ?></span>
+								<span aria-hidden="true">&rarr;</span>
+							</a>
+						</div>
+					</div>
+				</article>
+			<?php endforeach; ?>
+		</div>
+	</div>
+</section>
