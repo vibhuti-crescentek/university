@@ -32,7 +32,7 @@ $university_news_url = home_url( '/#news' );
 					<span class="gold-underline"></span>
 					<p class="featured-news-card__desc"><?php esc_html_e( 'Announcing the New Global Scholars Program designed to empower exceptional minds on their academic journey. Dedicated to nurture next generation leaders and scholars, this initiative offers generous financial aid packages, personalized mentorship, and a vibrant community of accomplished alumni.', 'university' ); ?></p>
 					<div class="featured-news-card__footer">
-						<a href="<?php echo esc_url( $university_news_url ); ?>" class="featured-news-link">
+						<a href="<?php echo esc_url( $university_news_url ); ?>" class="featured-news-link" data-track="<?php echo program_track_attr( 'link', 'global-scholars-program', 'news', 'componentCard' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>">
 							<?php esc_html_e( 'Read more about the Global Scholars Program', 'university' ); ?> <span aria-hidden="true">&rarr;</span>
 						</a>
 					</div>
@@ -47,7 +47,7 @@ $university_news_url = home_url( '/#news' );
 						</div>
 						<div class="news-card-row__content">
 							<h3 class="news-card-row__title">
-								<a href="<?php echo esc_url( $university_news_url ); ?>"><?php echo esc_html( $university_item[2] ); ?></a>
+								<a href="<?php echo esc_url( $university_news_url ); ?>" data-track="<?php echo program_track_attr( 'link', $university_item[2], 'news', 'componentCard' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>"><?php echo esc_html( $university_item[2] ); ?></a>
 							</h3>
 						</div>
 					</article>

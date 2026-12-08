@@ -45,7 +45,7 @@ $university_privacy = get_privacy_policy_url();
 					<?php if ( $university_phone ) : ?>
 						<p class="footer-tel">
 							<?php esc_html_e( 'Tel:', 'university' ); ?>
-							<a href="<?php echo esc_url( university_tel_href( $university_phone ) ); ?>" class="text-gold"><?php echo esc_html( $university_phone ); ?></a>
+							<a href="<?php echo esc_url( university_tel_href( $university_phone ) ); ?>" class="text-gold" data-track="<?php echo program_track_attr( 'link', 'phone', 'footer', 'componentLink' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>"><?php echo esc_html( $university_phone ); ?></a>
 						</p>
 					<?php endif; ?>
 				</address>
@@ -68,7 +68,7 @@ $university_privacy = get_privacy_policy_url();
 				<div class="footer-social-icons">
 					<?php foreach ( $university_socials as $university_social ) : ?>
 						<?php if ( $university_social['url'] ) : ?>
-							<a href="<?php echo esc_url( $university_social['url'] ); ?>" target="_blank" rel="noopener noreferrer" class="social-icon">
+							<a href="<?php echo esc_url( $university_social['url'] ); ?>" target="_blank" rel="noopener noreferrer" class="social-icon" data-track="<?php echo program_track_attr( 'link', 'social-' . $university_social['label'], 'footer', 'componentSocialLink' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>">
 								<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
 									<path d="<?php echo esc_attr( $university_social['path'] ); ?>" />
 								</svg>

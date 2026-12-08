@@ -131,7 +131,7 @@ $university_privacy = get_privacy_policy_url();
 	<div class="modal-dialog modal-dialog--register" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
 		<div class="modal-dialog__top">
 			<h2 class="modal-dialog__title" id="modal-title"><?php esc_html_e( 'Register your interest', 'university' ); ?></h2>
-			<button class="modal-close" type="button" data-close-lead-form aria-label="<?php esc_attr_e( 'Close dialog', 'university' ); ?>">
+			<button class="modal-close" type="button" data-close-lead-form data-track="<?php echo program_track_attr( 'button', 'close-lead-form', 'lead-form', 'componentButton' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>" aria-label="<?php esc_attr_e( 'Close dialog', 'university' ); ?>">
 				<span aria-hidden="true">&times;</span>
 			</button>
 		</div>
@@ -179,12 +179,12 @@ $university_privacy = get_privacy_policy_url();
 				<p class="form-disclaimer">
 					<?php esc_html_e( 'By clicking the button below, you agree to receive communications via Email/Call/WhatsApp/SMS about this academic program and other academic programs from University of Aberdeen or its trusted third-party partners and service providers.', 'university' ); ?>
 					<?php if ( $university_privacy ) : ?>
-						<a href="<?php echo esc_url( $university_privacy ); ?>"><?php esc_html_e( 'Privacy Policy', 'university' ); ?></a>
+						<a href="<?php echo esc_url( $university_privacy ); ?>" data-track="<?php echo program_track_attr( 'link', 'privacy-policy', 'lead-form', 'componentLink' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>"><?php esc_html_e( 'Privacy Policy', 'university' ); ?></a>
 					<?php endif; ?>
 				</p>
 
 				<div class="form-actions">
-					<button type="submit" class="btn btn--gold btn--submit"><?php esc_html_e( 'Submit', 'university' ); ?></button>
+					<button type="submit" class="btn btn--gold btn--submit" data-track="<?php echo program_track_attr( 'button', 'submit-lead-form', 'lead-form', 'componentButton' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>"><?php esc_html_e( 'Submit', 'university' ); ?></button>
 				</div>
 			</form>
 		</div>

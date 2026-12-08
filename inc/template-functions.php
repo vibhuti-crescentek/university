@@ -149,8 +149,9 @@ add_filter( 'nav_menu_link_attributes', 'university_nav_link_atts', 10, 3 );
  */
 function university_mobile_nav_cta() {
 	return sprintf(
-		'<li class="nav__item nav__item--mobile"><button class="btn btn--gold btn--pill nav__mobile-cta" type="button" data-open-lead-form>%s</button></li>',
-		esc_html__( 'Apply Now', 'university' )
+		'<li class="nav__item nav__item--mobile"><button class="btn btn--gold btn--pill nav__mobile-cta" type="button" data-open-lead-form data-track="%2$s">%1$s</button></li>',
+		esc_html__( 'Apply Now', 'university' ),
+		program_track_attr( 'button', 'open-apply-form', 'header-navigation', 'componentButton' )
 	);
 }
 
@@ -179,10 +180,11 @@ function university_primary_menu_fallback() {
 	echo '<ul class="nav__list">';
 	foreach ( university_default_primary_links() as $link ) {
 		printf(
-			'<li class="nav__item"><a href="%1$s" class="nav__link"%3$s>%2$s</a></li>',
+			'<li class="nav__item"><a href="%1$s" class="nav__link"%3$s data-track="%4$s">%2$s</a></li>',
 			esc_url( $link[1] ),
 			esc_html( $link[0] ),
-			$in_section && $link[1] === $programmes ? ' aria-current="page"' : ''
+			$in_section && $link[1] === $programmes ? ' aria-current="page"' : '',
+			program_track_attr( 'link', $link[0], 'header-navigation', 'componentNavLink' ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 		);
 	}
 	echo university_mobile_nav_cta(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside the helper.
@@ -208,11 +210,17 @@ function university_footer_links( $location, $class, $label, $fallbacks ) {
 				'items_wrap'     => '%3$s',
 				'depth'          => 1,
 				'walker'         => new University_Flat_Links_Walker(),
+				'track_section'  => $class,
 			)
 		);
 	} else {
 		foreach ( $fallbacks as $link ) {
-			printf( '<a href="%1$s">%2$s</a>', esc_url( $link[1] ), esc_html( $link[0] ) );
+			printf(
+				'<a href="%1$s" data-track="%3$s">%2$s</a>',
+				esc_url( $link[1] ),
+				esc_html( $link[0] ),
+				program_track_attr( 'link', $link[0], $class, 'componentFooterLink' ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+			);
 		}
 	}
 
@@ -237,11 +245,12 @@ class University_Flat_Links_Walker extends Walker_Nav_Menu {
 		$target = $data_object->target ? ' target="' . esc_attr( $data_object->target ) . '" rel="noopener noreferrer"' : '';
 
 		$output .= sprintf(
-			'<a href="%1$s"%2$s%3$s>%4$s</a>',
+			'<a href="%1$s"%2$s%3$s data-track="%5$s">%4$s</a>',
 			esc_url( $data_object->url ),
 			$target,
 			in_array( 'current-menu-item', (array) $data_object->classes, true ) ? ' aria-current="page"' : '',
-			esc_html( $data_object->title )
+			esc_html( $data_object->title ),
+			program_track_attr( 'link', $data_object->title, isset( $args->track_section ) ? $args->track_section : 'footer', 'componentFooterLink' ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 		);
 	}
 

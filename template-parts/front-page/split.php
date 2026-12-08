@@ -53,7 +53,7 @@ $university_link       = $university_args['link'] ? $university_args['link'] : h
 					<p><?php esc_html_e( 'Lorem Ipsum has been the industry\'s standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book.', 'university' ); ?></p>
 				</div>
 				<div class="split-action">
-					<a href="<?php echo esc_url( $university_link ); ?>" class="btn btn--gold btn--pill">
+					<a href="<?php echo esc_url( $university_link ); ?>" class="btn btn--gold btn--pill" data-track="<?php echo program_track_attr( 'link', 'see-more', $university_args['id'], 'componentButton' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>">
 						<?php esc_html_e( 'See More', 'university' ); ?>
 						<span class="screen-reader-text"><?php echo esc_html( $university_args['title'] ); ?></span>
 					</a>

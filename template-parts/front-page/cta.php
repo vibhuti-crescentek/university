@@ -32,7 +32,7 @@ $university_args = wp_parse_args(
 				<span class="cta-card__teal-line"></span>
 				<p class="cta-card__text"><?php echo esc_html( $university_args['text'] ); ?></p>
 				<div class="cta-card__action">
-					<button type="button" class="btn btn--gold btn--pill" data-open-lead-form>
+					<button type="button" class="btn btn--gold btn--pill" data-open-lead-form data-track="<?php echo program_track_attr( 'button', 'open-apply-form', 'cta-' . sanitize_title( $university_args['title'] ), 'componentButton' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>">
 						<?php echo esc_html( $university_args['button'] ); ?>
 					</button>
 				</div>

@@ -38,7 +38,7 @@ $university_cards = array(
 		</div>
 
 		<div class="student-life-cta text-center">
-			<a href="<?php echo esc_url( home_url( '/#student-life' ) ); ?>" class="btn btn--gold btn--pill"><?php esc_html_e( 'See More', 'university' ); ?></a>
+			<a href="<?php echo esc_url( home_url( '/#student-life' ) ); ?>" class="btn btn--gold btn--pill" data-track="<?php echo program_track_attr( 'link', 'see-more', 'student-life', 'componentButton' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>"><?php esc_html_e( 'See More', 'university' ); ?></a>
 		</div>
 	</div>
 </section>

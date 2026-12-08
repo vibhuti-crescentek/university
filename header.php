@@ -22,12 +22,12 @@ $university_external_url = university_option( 'university_external_url' );
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 
-<a class="skip-link" href="#main-content"><?php esc_html_e( 'Skip to content', 'university' ); ?></a>
+<a class="skip-link" href="#main-content" data-track="<?php echo program_track_attr( 'link', 'skip-to-content', 'header', 'componentLink' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>"><?php esc_html_e( 'Skip to content', 'university' ); ?></a>
 
 <header class="site-header" id="header">
 	<div class="container header__inner">
 		<div class="header__top-row">
-			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="brand" rel="home">
+			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="brand" rel="home" data-track="<?php echo program_track_attr( 'link', 'logo', 'header', 'componentLogo' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>">
 				<?php university_logo(); ?>
 			</a>
 
@@ -47,11 +47,11 @@ $university_external_url = university_option( 'university_external_url' );
 			</nav>
 
 			<div class="header__action-area">
-				<button class="btn btn--gold btn--pill header__cta" type="button" data-open-lead-form>
+				<button class="btn btn--gold btn--pill header__cta" type="button" data-open-lead-form data-track="<?php echo program_track_attr( 'button', 'open-apply-form', 'header', 'componentButton' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>">
 					<?php esc_html_e( 'Apply Now', 'university' ); ?>
 				</button>
 
-				<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">
+				<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" data-track="<?php echo program_track_attr( 'button', 'toggle-navigation', 'header', 'componentButton' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>">
 					<span class="screen-reader-text"><?php esc_html_e( 'Toggle navigation', 'university' ); ?></span>
 					<span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
 				</button>
@@ -61,7 +61,7 @@ $university_external_url = university_option( 'university_external_url' );
 		<?php if ( $university_external_url ) : ?>
 			<div class="header__sub-bar">
 				<div class="header__sub-line"></div>
-				<a href="<?php echo esc_url( $university_external_url ); ?>" target="_blank" rel="noopener noreferrer" class="header__sublink">
+				<a href="<?php echo esc_url( $university_external_url ); ?>" target="_blank" rel="noopener noreferrer" class="header__sublink" data-track="<?php echo program_track_attr( 'link', 'external-university-site', 'header', 'componentLink' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>">
 					<?php echo esc_html( university_option( 'university_external_label' ) ); ?>
 					<span class="screen-reader-text"><?php esc_html_e( '(opens in a new tab)', 'university' ); ?></span>
 				</a>
