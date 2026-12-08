@@ -355,7 +355,7 @@ h6 {
   border-radius: var(--radius-xs);
 }
 
-.menu-toggle span {
+.menu-toggle span[aria-hidden] {
   width: 22px;
   height: 2.5px;
   background-color: #D6E8F5;
@@ -760,15 +760,16 @@ h6 {
   gap: 32px;
   position: relative;
   box-shadow: 0 12px 30px rgba(5, 51, 71, 0.22);
-  width: 80%;
-  left: 18vw;
+  /* The image sticks out of the card's left edge by --cta-overlap; fixed px so it holds at every width. */
+  --cta-overlap: 200px;
+  margin-left: var(--cta-overlap);
 }
 
 .cta-card__media-wrap {
   flex-shrink: 0;
   position: relative;
   z-index: 2;
-  margin-left: -19vw;
+  margin-left: calc(-1 * var(--cta-overlap));
 }
 
 .cta-card__img {
@@ -1255,20 +1256,23 @@ h6 {
 @media (max-width: 992px) {
   .nav {
     position: fixed;
-    top: 68px;
+    top: var(--header-h, 68px);
     left: 0;
     right: 0;
     bottom: 0;
     background-color: var(--navy-primary);
     padding: 30px 24px;
     transform: translateX(100%);
-    transition: transform 0.3s ease;
+    /* visibility keeps the closed drawer's links out of the tab order. */
+    visibility: hidden;
+    transition: transform 0.3s ease, visibility 0.3s ease;
     overflow-y: auto;
     z-index: 999;
   }
 
   .nav.is-open {
     transform: translateX(0);
+    visibility: visible;
   }
 
   .nav__list {
@@ -1467,8 +1471,7 @@ h6 {
     overflow: hidden;
     gap: 0;
     border-radius: var(--radius-lg);
-    width: 100%;
-    left: 0;
+    margin-left: 0;
   }
 
   .cta-card__media-wrap {
@@ -1615,4 +1618,298 @@ h6 {
   .modal-dialog--register {
     padding: 22px 18px;
   }
+}
+/* ==========================================================================
+   WordPress theme additions
+   Rules below are not in the static build: WordPress classes, accessibility,
+   the lead-form error states and responsive fixes.
+   ========================================================================== */
+
+/* Anchor links land below the sticky header. */
+html {
+  scroll-padding-top: calc(var(--header-h, 100px) + 12px);
+}
+
+body.has-nav-open,
+body.has-modal-open {
+  overflow: hidden;
+}
+
+/* --- Accessibility ------------------------------------------------------- */
+
+.screen-reader-text {
+  border: 0;
+  clip: rect(1px, 1px, 1px, 1px);
+  clip-path: inset(50%);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute !important;
+  width: 1px;
+  word-wrap: normal !important;
+}
+
+.skip-link {
+  position: absolute;
+  top: -60px;
+  left: 20px;
+  background: var(--gold);
+  color: var(--navy-primary);
+  padding: 10px 18px;
+  font-weight: 700;
+  z-index: 9999;
+  border-radius: var(--radius-xs);
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+  top: 15px;
+}
+
+/* A gold ring with a navy inner edge stays visible on both light and dark sections. */
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--navy-primary);
+}
+
+[tabindex="-1"]:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* --- Header -------------------------------------------------------------- */
+
+.admin-bar .site-header {
+  top: 32px;
+}
+
+@media (max-width: 782px) {
+  .admin-bar .site-header {
+    top: 46px;
+  }
+}
+
+/* Below 600px the admin bar scrolls away, so the header sticks to the very top. */
+@media (max-width: 600px) {
+  .admin-bar .site-header {
+    top: 0;
+  }
+}
+
+.nav__link[aria-current="page"],
+.current-menu-item > .nav__link {
+  color: var(--gold);
+}
+
+.menu-toggle[aria-expanded="true"] span[aria-hidden]:nth-child(2) {
+  transform: translateY(7.5px) rotate(45deg);
+}
+
+.menu-toggle[aria-expanded="true"] span[aria-hidden]:nth-child(3) {
+  opacity: 0;
+}
+
+.menu-toggle[aria-expanded="true"] span[aria-hidden]:nth-child(4) {
+  transform: translateY(-7.5px) rotate(-45deg);
+}
+
+/* --- Home sections ------------------------------------------------------- */
+
+.split-layout__mobile-header .split-title {
+  line-height: 1.25;
+}
+
+.footer-quick-links a {
+  color: var(--gold);
+}
+
+@media (min-width: 769px) and (max-width: 992px) {
+  .cta-card {
+    --cta-overlap: 150px;
+    padding-right: 28px;
+    gap: 24px;
+  }
+
+  .cta-card__img {
+    width: 240px;
+    height: 170px;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Only one split heading is shown at a time; the desktop one stays for screen readers. */
+  .split-layout__desktop-header {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero__headline {
+    font-size: 1.45rem;
+  }
+
+  .news-card-row__media {
+    width: 88px;
+    height: 64px;
+  }
+}
+
+/* --- Lead form ----------------------------------------------------------- */
+
+.form-control:focus {
+  box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.25);
+}
+
+.form-control[aria-invalid="true"] {
+  border-color: #E53E3E;
+}
+
+.form-error {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #C53030;
+}
+
+.form-error[hidden] {
+  display: none;
+}
+
+/* --- Default template (posts, pages, archives, 404) ---------------------- */
+
+.container--narrow {
+  max-width: 860px;
+}
+
+.page-default .entry + .entry {
+  margin-top: 44px;
+  padding-top: 36px;
+  border-top: 1px solid var(--border-light);
+}
+
+.entry__title {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.entry__title a:hover {
+  color: #145E78;
+}
+
+.entry__media {
+  margin-bottom: 24px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.entry__content > * + * {
+  margin-top: 1em;
+}
+
+.entry__content h2,
+.entry__content h3,
+.entry__content h4 {
+  margin-top: 1.6em;
+}
+
+.entry__content ul,
+.entry__content ol {
+  padding-left: 1.4em;
+}
+
+.entry__content a {
+  color: #145E78;
+  text-decoration: underline;
+}
+
+.page-default__back {
+  margin-top: 24px;
+}
+
+.search-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+  max-width: 480px;
+}
+
+.search-form label {
+  flex: 1;
+}
+
+.search-form .search-field {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #718096;
+  border-radius: var(--radius-xs);
+}
+
+.search-form .search-submit {
+  padding: 9px 18px;
+  background-color: var(--gold);
+  color: var(--navy-primary);
+  font-weight: 700;
+  border-radius: var(--radius-xs);
+}
+
+.pagination .nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 40px;
+}
+
+.pagination .page-numbers {
+  padding: 6px 12px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xs);
+}
+
+.pagination .page-numbers.current {
+  background-color: var(--navy-primary);
+  color: var(--text-white);
+}
+
+/* WordPress core alignment and caption classes. */
+.alignleft {
+  float: left;
+  margin: 0 1.5em 1em 0;
+}
+
+.alignright {
+  float: right;
+  margin: 0 0 1em 1.5em;
+}
+
+.aligncenter {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.wp-caption-text,
+.wp-element-caption {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 6px;
 }
