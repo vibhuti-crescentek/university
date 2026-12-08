@@ -12,6 +12,7 @@ $university_includes = array(
 	'inc/setup.php',
 	'inc/customizer.php',
 	'inc/enqueue.php',
+	'inc/cpt-program.php',
 );
 
 foreach ( $university_includes as $university_file ) {
