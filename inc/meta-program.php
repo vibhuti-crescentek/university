@@ -78,6 +78,20 @@ function university_sanitize_short_text( $value ) {
 }
 
 /**
+ * Whether an academic year looks like "2025-26": a four-digit year, a dash and the next year's last two digits.
+ *
+ * @param string $value Academic year.
+ * @return bool
+ */
+function university_is_valid_academic_year( $value ) {
+	if ( ! preg_match( '/^(\d{4})-(\d{2})$/', (string) $value, $matches ) ) {
+		return false;
+	}
+
+	return (int) $matches[2] === ( (int) $matches[1] + 1 ) % 100;
+}
+
+/**
  * Sanitize the content-sections repeater.
  *
  * Keeps only title, description and image; drops empty rows and images that are not image attachments.
