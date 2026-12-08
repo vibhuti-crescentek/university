@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Bump when rewrite rules change, so they are flushed once on the next request.
  */
-const UNIVERSITY_REWRITE_VERSION = '1';
+const UNIVERSITY_REWRITE_VERSION = '2';
 
 /**
  * Default program types: slug => name. Order here is the display order.
@@ -88,11 +88,9 @@ function university_register_program_type() {
 			'show_admin_column' => true,
 			'show_in_rest'      => true,
 			'rest_base'         => 'program-types',
-			// A separate base for now, so term and program URLs cannot collide; /programmes/{type} comes with the custom rewrite rules of the frontend step.
-			'rewrite'           => array(
-				'slug'       => 'programme-type',
-				'with_front' => false,
-			),
+			// Term URLs are /programmes/{type}/, served by the custom rule in inc/rewrites.php.
+			'rewrite'           => false,
+			'query_var'         => 'program-type',
 		)
 	);
 }

@@ -13,6 +13,7 @@ $university_includes = array(
 	'inc/customizer.php',
 	'inc/enqueue.php',
 	'inc/cpt-program.php',
+	'inc/rewrites.php',
 	'inc/meta-program.php',
 	'inc/admin-program-meta.php',
 	'inc/cli-seeder.php',
