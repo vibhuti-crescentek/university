@@ -27,6 +27,11 @@ Prompts were given step by step, following the plan in `TASK-UNDERSTANDING.md`. 
 | 6 | "merge pr 5 and start step 6" |
 | 8 | "merge pr 6 and start step 8" |
 | 7 | "merge pr 7 and start step 7" |
+| 7 | "Continue" |
+| 7 | "yes go ahead" (reply to Claude's question about adding the nginx deny rule for the log folder to LocalWP's config) |
+| 7 | "Merges: merge PR #8 and then PR #9 on GitHub. and open the uat → main PR." |
+| 7 | "merge pr 10" |
+| 7 | "add your prompt in AI-PROMPTS.md file" |
 
 Each "start step N" prompt pointed Claude to that step of the plan and to the matching section of the brief. Claude then:
 
