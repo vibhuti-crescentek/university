@@ -8,7 +8,9 @@
 		"build": "wp-scripts build --experimental-modules",
 		"start": "wp-scripts start --experimental-modules",
 		"lint:js": "wp-scripts lint-js src",
-		"lint:css": "wp-scripts lint-style \"src/**/*.scss\""
+		"lint:css": "wp-scripts lint-style \"src/**/*.scss\"",
+		"test:php": "wp eval-file tests/php/tracking-test.php --path=../../..",
+		"test:e2e": "node tests/e2e/track-endpoint.mjs"
 	},
 	"devDependencies": {
 		"@wordpress/scripts": "^37.3.0"

@@ -23,6 +23,8 @@ I chose a **classic theme** because:
    npm run start      # rebuild on change while developing
    npm run lint:js
    npm run lint:css
+   npm run test:php   # see Bonus work → Tests
+   npm run test:e2e
    ```
 5. Create the sample content (10 programs, 5 per type, with featured images, meta and content sections):
 
@@ -58,6 +60,8 @@ university/
 │   ├── tracking.php          # program_track_attr(), payload validation, tracking script
 │   ├── logger.php            # JSON Lines writer for uploads/logs/
 │   ├── rest-tracking.php     # POST /wp-json/programs/v1/track
+│   ├── cache.php             # Transient cache for program lists and card HTML
+│   ├── schema.php            # JSON-LD (Course, BreadcrumbList) on program pages
 │   ├── meta-program.php      # register_post_meta() fields and their sanitizers
 │   ├── admin-program-meta.php# "Program details" meta box: mount point, assets, secure save
 │   └── cli-seeder.php        # wp university seed-programs
@@ -70,6 +74,9 @@ university/
 ├── src/interactivity/        # Programme filter store (Interactivity API script module)
 ├── src/tracking/             # Delegated click listener (sendBeacon)
 ├── build/                    # Compiled by @wordpress/scripts (committed)
+├── tests/
+│   ├── php/tracking-test.php # Unit tests (wp eval-file)
+│   └── e2e/track-endpoint.mjs# Endpoint tests (Node 18+)
 ├── package.json
 ├── template-parts/
 │   ├── front-page/           # Home sections (split and cta are reused with args)
@@ -314,6 +321,83 @@ Collected by clicking through the home page, the listing (filter, then a card lo
 {"timestamp":"2026-12-08T17:12:24+00:00","page_url":"/programmes/msc-data-science","payload":{"type":"click","event":"link","link":{"label":"apply-now"},"content_data":{"sectionName":"programme-overview","uiComponent":"componentLink"}}}
 ```
 
+## Bonus work
+
+| Bonus item | Where |
+|------------|-------|
+| Transient/object caching for queries | `inc/cache.php` (see below) |
+| JSON-LD on the detail page | `inc/schema.php` (see below) |
+| Basic unit and e2e tests | `tests/` (see below) |
+| WP-CLI seeder for the 10 programs | `inc/cli-seeder.php`, `wp university seed-programs` (see Setup) |
+| Cleanup of logs older than 30 days with WP-Cron | `inc/logger.php` (see below) |
+| Filter results fetched through the REST API | `GET /wp-json/programs/v1/listing` (see Programmes front end) |
+
+### Caching
+
+The theme caches two things in transients:
+
+- the program ID lists, per type;
+- the rendered card HTML, per filter, used by the listing pages and the REST listing endpoint.
+
+On a site with a persistent object cache (Redis, Memcached), transients are stored there automatically; otherwise they go to the options table.
+
+**Effect, measured with WP-CLI** (each run in a new request, without a persistent object cache):
+
+| Work | Cold | Cached |
+|------|------|--------|
+| Grouped `/programmes/` cards | 25 queries | 2 queries |
+| Programme list in the lead form (every page) | 9 queries | 0 queries |
+
+**Invalidation.** Every cache key includes a version number, the site URL and the locale. The version is bumped when any of these happens:
+
+- a program is saved, trashed or deleted;
+- a program's meta changes, including the featured image and REST updates;
+- a program's types change;
+- a program type is created, edited or deleted;
+- an image is edited;
+- the permalink structure or the theme's rewrite rules change.
+
+Bumping the version invalidates every entry at once, and the old entries expire on their own. Entries live for one day; the `university_programme_cache_ttl` filter changes that, and returning `0` turns the cache off.
+
+### JSON-LD
+
+Program pages print one `application/ld+json` block in `<head>` with a schema.org graph:
+
+- **`Course`:**
+  - name, description (the excerpt, or the first 40 words), URL and featured image;
+  - `educationalLevel` (the program type);
+  - `timeRequired` (the duration as ISO 8601, e.g. "3 Years" → `P3Y`, "1.5 years" → `P18M`);
+  - provider (`CollegeOrUniversity`);
+  - an onsite `CourseInstance` named after the academic year.
+- **`BreadcrumbList`:** matches the visible breadcrumbs.
+
+The JSON is encoded with `JSON_HEX_TAG`, so content can never close the script tag. Change the nodes with the `university_program_schema` filter.
+
+### Log cleanup (WP-Cron)
+
+The daily event `university_track_log_cleanup`, scheduled on `init` and removed when the theme is switched, deletes log files older than 30 days.
+
+- Only `*-YYYY-MM-DD.log` files in the log folder are deleted, and the date in the file name decides, not the file's modification time.
+- Change the retention with `university_track_log_retention_days`.
+- Run it by hand with `wp cron event run university_track_log_cleanup`.
+
+### Tests
+
+```
+npm run test:php   # unit tests through WP-CLI (needs wp in PATH; in LocalWP use "Open site shell")
+npm run test:e2e   # endpoint tests against http://university.local (or WP_BASE_URL)
+```
+
+- `tests/php/tracking-test.php` has 34 assertions:
+  - `program_track_attr()` output and escaping;
+  - payload validation, valid and every rejection rule;
+  - the log writer: daily path filter, JSON line shape, guard files, append, unwritable path;
+  - the 30-day cleanup;
+  - the ISO 8601 duration helper.
+
+  It writes logs to a temporary folder only, and exits with status 1 on failure.
+- `tests/e2e/track-endpoint.mjs` sends 18 requests to the real endpoint and checks each status: 204, 400, 403 or 413, plus GET not routed. It needs Node 18+ and no packages. Its three accepted requests add three lines to today's log.
+
 ## Git workflow
 
 `main → uat → dev → feature/*`. Each feature branch is created from `dev` and merged through a pull request.
@@ -326,3 +410,4 @@ Collected by clicking through the home page, the listing (filter, then a card lo
 | `feature/admin-ui` | React "Program details" meta box with repeater, media picker and secure save |
 | `feature/frontend` | `/programmes` routes, program card, listing and single templates, Interactivity API filter with REST endpoint |
 | `feature/tracking` | `data-track` on every link and button, delegated sendBeacon listener, validated REST endpoint, daily JSON Lines log |
+| `feature/bonus` | Transient caching, JSON-LD, WP-Cron log cleanup, unit and e2e tests |

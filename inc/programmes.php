@@ -103,10 +103,24 @@ function university_get_program_primary_type( $post_id ) {
 /**
  * Published program IDs, optionally limited to one program type (including its children).
  *
+ * Cached (inc/cache.php). On a cache hit the posts are loaded in one query, without meta;
+ * call university_prime_program_cards() before rendering cards from the result.
+ *
  * @param string $type_slug Program-type slug, or '' for all programs.
  * @return int[]
  */
 function university_get_program_ids( $type_slug = '' ) {
+	$cache_name = 'ids_' . ( $type_slug ? $type_slug : 'all' );
+	$cached     = university_programme_cache_get( $cache_name );
+
+	if ( is_array( $cached ) ) {
+		$ids = array_map( 'intval', $cached );
+		if ( $ids ) {
+			_prime_post_caches( $ids, false, false );
+		}
+		return $ids;
+	}
+
 	$args = array(
 		'post_type'              => 'program',
 		'post_status'            => 'publish',
@@ -134,7 +148,10 @@ function university_get_program_ids( $type_slug = '' ) {
 	// The query already primed post and meta caches; prime thumbnails too, so each card runs no queries.
 	update_post_thumbnail_cache( $query );
 
-	return wp_list_pluck( $query->posts, 'ID' );
+	$ids = array_map( 'intval', wp_list_pluck( $query->posts, 'ID' ) );
+	university_programme_cache_set( $cache_name, $ids );
+
+	return $ids;
 }
 
 /**
@@ -208,10 +225,32 @@ function university_programme_filters() {
  * "all" renders one section per program type that has programs, each with its own heading.
  * A type renders a single grid (the page heading already names the type).
  *
+ * The result is cached per filter (inc/cache.php), for the listing pages and the REST endpoint.
+ *
  * @param string $filter "all" or a program-type slug.
  * @return array{html: string, count: int}
  */
 function university_render_programme_results( $filter ) {
+	$cache_name = 'html_' . $filter;
+	$cached     = university_programme_cache_get( $cache_name );
+
+	if ( is_array( $cached ) && isset( $cached['html'], $cached['count'] ) ) {
+		return $cached;
+	}
+
+	$results = university_build_programme_results( $filter );
+	university_programme_cache_set( $cache_name, $results );
+
+	return $results;
+}
+
+/**
+ * Render the program cards for a filter, without the cache.
+ *
+ * @param string $filter "all" or a program-type slug.
+ * @return array{html: string, count: int}
+ */
+function university_build_programme_results( $filter ) {
 	$count = 0;
 
 	ob_start();
@@ -222,6 +261,7 @@ function university_render_programme_results( $filter ) {
 			if ( ! $ids ) {
 				continue;
 			}
+			university_prime_program_cards( $ids );
 			$count     += count( $ids );
 			$heading_id = 'programme-group-' . $term->slug;
 			?>
@@ -245,6 +285,7 @@ function university_render_programme_results( $filter ) {
 		$ids   = university_get_program_ids( $filter );
 		$count = count( $ids );
 		if ( $ids ) {
+			university_prime_program_cards( $ids );
 			echo '<div class="program-grid">';
 			foreach ( $ids as $id ) {
 				university_program_card( $id, array( 'heading_level' => 2 ) );
