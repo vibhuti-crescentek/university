@@ -33,6 +33,8 @@ I chose a **classic theme** because:
    ```
 
    The command is safe to run again: existing programs are skipped. `--force` overwrites them with the sample data, and `--reset` deletes them. The images come from the theme's `assets/images/` and are imported into the Media Library once.
+
+   Or import the WXR export (see [Deliverables](#deliverables)) under Tools → Import → WordPress, with "Download and import file attachments" ticked.
 6. Optional: set the logo, contact details and social links under Appearance → Customize → Site details, and assign menus to the Primary, Footer quick links and Footer legal links locations. Until menus are assigned, the links from the design are shown.
 
 ## Folder structure
@@ -41,6 +43,7 @@ I chose a **classic theme** because:
 university/
 ├── style.css                 # Theme header only
 ├── screenshot.png            # 1200×900 preview shown in Appearance → Themes
+├── AI-PROMPTS.md             # AI tools and prompts used
 ├── functions.php             # Loads the files in inc/
 ├── header.php                # <head>, logo, primary navigation, opens <main>
 ├── footer.php                # Footer, lead-form popup, closes <main>
@@ -400,14 +403,54 @@ npm run test:e2e   # endpoint tests against http://university.local (or WP_BASE_
 
 ## Git workflow
 
-`main → uat → dev → feature/*`. Each feature branch is created from `dev` and merged through a pull request.
+`main → uat → dev → feature/*`. Each feature branch was created from the latest `dev` and merged through a pull request, one branch per plan step, with small `feat:`/`fix:`/`docs:`/`test:` commits. Nothing was pushed to `dev`, `uat` or `main` directly. `node_modules/` and logs are never committed; `build/` is, so the theme works without a build.
 
-| Branch | Content |
-|--------|---------|
-| `feature/task-understanding` | `TASK-UNDERSTANDING.md` |
-| `feature/theme-setup` | Classic theme, home page, lead-form popup and thank-you screen |
-| `feature/cpt-setup` | Program CPT, taxonomy and terms, meta registration, WP-CLI seeder |
-| `feature/admin-ui` | React "Program details" meta box with repeater, media picker and secure save |
-| `feature/frontend` | `/programmes` routes, program card, listing and single templates, Interactivity API filter with REST endpoint |
-| `feature/tracking` | `data-track` on every link and button, delegated sendBeacon listener, validated REST endpoint, daily JSON Lines log |
-| `feature/bonus` | Transient caching, JSON-LD, WP-Cron log cleanup, unit and e2e tests |
+| PR | Branch → base | Content |
+|----|---------------|---------|
+| #1 | `feature/task-understanding` → `dev` | `TASK-UNDERSTANDING.md` |
+| #2 | `feature/theme-setup` → `dev` | Classic theme, home page, lead-form popup and thank-you screen |
+| #3 | `feature/cpt-setup` → `dev` | Program CPT, taxonomy and terms, meta registration, WP-CLI seeder |
+| #4 | `feature/admin-ui` → `dev` | React "Program details" meta box with repeater, media picker and secure save |
+| #5 | `feature/frontend` → `dev` | `/programmes` routes, program card, listing and single templates, Interactivity API filter with REST endpoint |
+| #6 | `feature/tracking` → `dev` | `data-track` on every link and button, delegated sendBeacon listener, validated REST endpoint, daily JSON Lines log |
+| #7 | `feature/bonus` → `dev` | Transient caching, JSON-LD, WP-Cron log cleanup, unit and e2e tests |
+| #8 | `feature/release-docs` → `dev` | Final README, AI prompts document |
+| – | `dev` → `uat` | Release candidate for testing |
+| – | `uat` → `main` | Production release |
+
+## Deliverables
+
+| Deliverable | Where |
+|-------------|-------|
+| Theme source | This repository (`main`) |
+| WXR export (10 programs with meta, program types, images, pages) | Shared separately: `university-content-YYYY-MM-DD.xml` |
+| Tracking log | Shared separately: `data-track-YYYY-MM-DD.log`. On the site it is in `wp-content/uploads/logs/`. It is deliberately **not** in the repository. |
+| Sample log lines | [Sample log](#sample-log) above |
+| AI tools and prompts | [`AI-PROMPTS.md`](AI-PROMPTS.md) |
+
+## Final test pass
+
+Before the release PRs, on WordPress 7.1.5 / PHP 8.2 (LocalWP, nginx):
+
+- **URLs:** `/programmes/`, both type archives and all 10 program pages return 200. `/programmes/page/2/` and unknown slugs return 404. `/programme-type/{slug}/` returns a 301 to `/programmes/{slug}/`.
+- **Filter:** switches type without a reload, updates the URL, works with back/forward, Ctrl+click and with JavaScript off.
+- **Meta box:** invalid academic year and untitled section lock saving with a message; add section, pick an image, reorder and save all work; no JavaScript errors.
+- **Tracking:** 11 clicks across the home page, listing and a program page wrote 11 log lines; a malformed `data-track` sends nothing; the endpoint suite and `npm run test:php` pass.
+- No PHP notices with `WP_DEBUG` on.
+
+## Plan vs Actual
+
+Estimates are from `TASK-UNDERSTANDING.md`.
+
+| # | Work | Planned | Actual | Notes |
+|---|------|---------|--------|-------|
+| 0 | Local setup | 30 min | _TBD_ | Node.js was installed during step 4. |
+| 1 | Task understanding | 1 h | _TBD_ | |
+| 2 | Theme setup | 2.5 h | _TBD_ | Theme screenshot added. |
+| 3 | CPT, taxonomy, seeder | 1.5 h | _TBD_ | |
+| 4 | React meta box | 2 h | _TBD_ | Repeater with reorder, collapse and media picker, as flagged in the risks. |
+| 5 | Front end and filter | 3 h | _TBD_ | Shared `/programmes/{slug}` routing for terms and programs needed slug-conflict guards. The filter's back button needed `history.state` to be kept for core's router. |
+| 6 | Tracking | 1.5 h | _TBD_ | Added a rate limit, a 2 KB size limit and strict label validation. |
+| 7 | Testing, release, docs | 1 h | _TBD_ | Done after step 8, so the final test pass covered the bonus work too. |
+| 8 | Bonus | 1–2 h | _TBD_ | Caching, JSON-LD, log cleanup and tests all done. |
+| | **Total** | **13–14 h** | _TBD_ | |
