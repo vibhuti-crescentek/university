@@ -14,6 +14,7 @@ $university_includes = array(
 	'inc/enqueue.php',
 	'inc/cpt-program.php',
 	'inc/meta-program.php',
+	'inc/admin-program-meta.php',
 	'inc/cli-seeder.php',
 );
 
