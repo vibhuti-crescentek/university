@@ -16,6 +16,7 @@ $university_includes = array(
 	'inc/rewrites.php',
 	'inc/meta-program.php',
 	'inc/admin-program-meta.php',
+	'inc/cache.php',
 	'inc/programmes.php',
 	'inc/tracking.php',
 	'inc/logger.php',
