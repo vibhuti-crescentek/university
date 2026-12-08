@@ -5,7 +5,8 @@
  * Default location: wp-content/uploads/logs/data-track-YYYY-MM-DD.log (one file per UTC day).
  * The folder is created on first write with an index.php and a deny rule (.htaccess for
  * Apache; see the README for nginx). Change the location with the university_track_log_path
- * filter, for example to a folder outside the web root.
+ * filter, for example to a folder outside the web root. Files older than 30 days are deleted
+ * by a daily WP-Cron event (university_track_log_cleanup).
  *
  * @package University
  */
@@ -94,3 +95,68 @@ function university_track_log( array $payload, $page_url ) {
 
 	return true;
 }
+
+/**
+ * How many days of logs to keep. Older daily files are deleted by WP-Cron.
+ *
+ * @return int
+ */
+function university_track_log_retention_days() {
+	/**
+	 * Filters how many days of tracking logs are kept.
+	 *
+	 * @param int $days Default 30.
+	 */
+	return max( 1, (int) apply_filters( 'university_track_log_retention_days', 30 ) );
+}
+
+/**
+ * Delete daily log files older than the retention period.
+ *
+ * Only files in the log folder whose name ends in a date and ".log" (data-track-2026-10-01.log)
+ * are considered; the date in the name decides, not the file time.
+ *
+ * @param int|null $now Unix time; default now.
+ * @return string[] Deleted file names.
+ */
+function university_cleanup_track_logs( $now = null ) {
+	$now = null === $now ? time() : (int) $now;
+	$dir = dirname( university_track_log_path( $now ) );
+
+	if ( ! is_dir( $dir ) ) {
+		return array();
+	}
+
+	$cutoff  = gmdate( 'Y-m-d', $now - university_track_log_retention_days() * DAY_IN_SECONDS );
+	$deleted = array();
+
+	foreach ( (array) glob( trailingslashit( $dir ) . '*.log' ) as $file ) {
+		if ( preg_match( '/-(\d{4}-\d{2}-\d{2})\.log$/', basename( $file ), $match ) && $match[1] < $cutoff ) {
+			wp_delete_file( $file );
+			if ( ! file_exists( $file ) ) {
+				$deleted[] = basename( $file );
+			}
+		}
+	}
+
+	return $deleted;
+}
+add_action( 'university_track_log_cleanup', 'university_cleanup_track_logs' );
+
+/**
+ * Schedule the daily cleanup (themes have no activation hook, so this checks on init).
+ */
+function university_schedule_track_log_cleanup() {
+	if ( ! wp_next_scheduled( 'university_track_log_cleanup' ) ) {
+		wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'university_track_log_cleanup' );
+	}
+}
+add_action( 'init', 'university_schedule_track_log_cleanup' );
+
+/**
+ * Remove the cron event when another theme is activated.
+ */
+function university_unschedule_track_log_cleanup() {
+	wp_clear_scheduled_hook( 'university_track_log_cleanup' );
+}
+add_action( 'switch_theme', 'university_unschedule_track_log_cleanup' );
