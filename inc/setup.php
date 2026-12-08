@@ -79,6 +79,28 @@ function university_head_meta() {
 add_action( 'wp_head', 'university_head_meta', 1 );
 
 /**
+ * Never offer a WordPress.org update for this theme.
+ *
+ * An unrelated theme called "University" exists on WordPress.org. Because the folder names
+ * match, WordPress would offer its update, and installing it would replace this theme. The
+ * "Update URI: false" header in style.css asks WordPress.org not to match it; this filter
+ * also drops any update that is still offered.
+ *
+ * @param mixed $transient Value of the update_themes site transient.
+ * @return mixed
+ */
+function university_skip_wporg_update( $transient ) {
+	$folder = get_template(); // This theme's folder, also when a child theme is active.
+
+	if ( is_object( $transient ) && isset( $transient->response[ $folder ] ) ) {
+		unset( $transient->response[ $folder ] );
+	}
+
+	return $transient;
+}
+add_filter( 'site_transient_update_themes', 'university_skip_wporg_update' );
+
+/**
  * Use the theme logo as the site icon when none is set in the Customizer.
  */
 function university_fallback_site_icon() {
