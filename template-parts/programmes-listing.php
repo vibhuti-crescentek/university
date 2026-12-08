@@ -88,7 +88,11 @@ ob_start();
 			<nav class="breadcrumbs" aria-label="<?php esc_attr_e( 'Breadcrumb', 'university' ); ?>">
 				<ol class="breadcrumbs__list">
 					<li class="breadcrumbs__item">
-						<a class="breadcrumbs__link" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Home', 'university' ); ?></a>
+						<a
+							class="breadcrumbs__link"
+							href="<?php echo esc_url( home_url( '/' ) ); ?>"
+							data-track="<?php echo program_track_attr( 'link', 'breadcrumb-home', 'breadcrumbs', 'componentBreadcrumb' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>"
+						><?php esc_html_e( 'Home', 'university' ); ?></a>
 					</li>
 					<li class="breadcrumbs__item">
 						<a
@@ -97,6 +101,7 @@ ob_start();
 							<?php echo wp_interactivity_data_wp_context( array( 'filter' => 'all' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by core. ?>
 							data-wp-on--click="actions.select"
 							data-wp-bind--aria-current="state.allCrumbCurrent"
+							data-track="<?php echo program_track_attr( 'link', 'breadcrumb-programmes', 'breadcrumbs', 'componentBreadcrumb' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>"
 						><?php esc_html_e( 'Programmes', 'university' ); ?></a>
 					</li>
 					<li class="breadcrumbs__item" data-wp-bind--hidden="state.isAll">
@@ -125,6 +130,7 @@ ob_start();
 									data-wp-on--click="actions.select"
 									data-wp-bind--aria-current="state.itemCurrent"
 									data-wp-class--is-active="state.isItemActive"
+									data-track="<?php echo program_track_attr( 'link', 'filter-' . $university_key, 'programme-filter', 'componentFilter' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>"
 								><?php echo esc_html( $university_item['label'] ); ?></a>
 							</li>
 						<?php endforeach; ?>
@@ -152,6 +158,7 @@ ob_start();
 					href="<?php echo esc_url( $university_filters['all']['url'] ); ?>"
 					<?php echo wp_interactivity_data_wp_context( array( 'filter' => 'all' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by core. ?>
 					data-wp-on--click="actions.select"
+					data-track="<?php echo program_track_attr( 'link', 'view-all-programmes', 'programme-empty-state', 'componentButton' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>"
 				><?php esc_html_e( 'View all programmes', 'university' ); ?></a>
 			</div>
 		</div>

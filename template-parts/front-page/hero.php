@@ -83,10 +83,10 @@ $university_stats = array(
 		<?php endforeach; ?>
 	</div>
 
-	<button class="hero-arrow hero-arrow--prev" id="hero-prev" type="button" aria-controls="hero-slider" aria-label="<?php esc_attr_e( 'Previous slide', 'university' ); ?>">
+	<button class="hero-arrow hero-arrow--prev" id="hero-prev" type="button" data-track="<?php echo program_track_attr( 'button', 'hero-previous-slide', 'hero', 'componentSliderArrow' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>" aria-controls="hero-slider" aria-label="<?php esc_attr_e( 'Previous slide', 'university' ); ?>">
 		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6" /></svg>
 	</button>
-	<button class="hero-arrow hero-arrow--next" id="hero-next" type="button" aria-controls="hero-slider" aria-label="<?php esc_attr_e( 'Next slide', 'university' ); ?>">
+	<button class="hero-arrow hero-arrow--next" id="hero-next" type="button" data-track="<?php echo program_track_attr( 'button', 'hero-next-slide', 'hero', 'componentSliderArrow' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>" aria-controls="hero-slider" aria-label="<?php esc_attr_e( 'Next slide', 'university' ); ?>">
 		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6" /></svg>
 	</button>
 
@@ -99,6 +99,7 @@ $university_stats = array(
 				aria-current="<?php echo 0 === $university_index ? 'true' : 'false'; ?>"
 				aria-label="<?php echo esc_attr( sprintf( /* translators: %d: slide number. */ __( 'Go to slide %d', 'university' ), $university_index + 1 ) ); ?>"
 				data-index="<?php echo esc_attr( $university_index ); ?>"
+				data-track="<?php echo program_track_attr( 'button', 'hero-slide-' . ( $university_index + 1 ), 'hero', 'componentSliderDot' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>"
 			></button>
 		<?php endforeach; ?>
 	</div>

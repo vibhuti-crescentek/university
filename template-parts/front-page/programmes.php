@@ -42,7 +42,7 @@ $university_programmes = array(
 						<span class="gold-underline underline-block"></span>
 						<p class="programme-card__desc"><?php esc_html_e( 'Lorem Ipsum dolor sit amet, consectetur adipiscing elit. Vestibulum ante tortor.', 'university' ); ?></p>
 						<div class="programme-card__footer">
-							<a href="<?php echo esc_url( $university_programme['url'] ); ?>" class="programme-card__link">
+							<a href="<?php echo esc_url( $university_programme['url'] ); ?>" class="programme-card__link" data-track="<?php echo program_track_attr( 'link', $university_programme['title'], 'home-programmes', 'componentCard' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>">
 								<?php esc_html_e( 'See More', 'university' ); ?>
 								<span class="screen-reader-text"><?php echo esc_html( $university_programme['title'] ); ?></span>
 								<span aria-hidden="true">&rarr;</span>

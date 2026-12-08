@@ -17,6 +17,9 @@ $university_includes = array(
 	'inc/meta-program.php',
 	'inc/admin-program-meta.php',
 	'inc/programmes.php',
+	'inc/tracking.php',
+	'inc/logger.php',
+	'inc/rest-tracking.php',
 	'inc/cli-seeder.php',
 );
 
