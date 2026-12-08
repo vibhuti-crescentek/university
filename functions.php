@@ -1,0 +1,21 @@
+<?php
+/**
+ * Theme bootstrap: loads every feature file from inc/.
+ *
+ * @package University
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+$university_includes = array(
+	'inc/template-functions.php',
+	'inc/setup.php',
+	'inc/customizer.php',
+	'inc/enqueue.php',
+);
+
+foreach ( $university_includes as $university_file ) {
+	require_once get_theme_file_path( $university_file );
+}
+
+unset( $university_includes, $university_file );
