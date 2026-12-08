@@ -23,7 +23,11 @@ if ( $university_last < 1 ) {
 		<?php foreach ( $university_items as $university_i => $university_item ) : ?>
 			<li class="breadcrumbs__item">
 				<?php if ( $university_i < $university_last && ! empty( $university_item['url'] ) ) : ?>
-					<a class="breadcrumbs__link" href="<?php echo esc_url( $university_item['url'] ); ?>"><?php echo esc_html( $university_item['label'] ); ?></a>
+					<a
+						class="breadcrumbs__link"
+						href="<?php echo esc_url( $university_item['url'] ); ?>"
+						data-track="<?php echo program_track_attr( 'link', 'breadcrumb-' . $university_item['label'], 'breadcrumbs', 'componentBreadcrumb' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>"
+					><?php echo esc_html( $university_item['label'] ); ?></a>
 				<?php else : ?>
 					<span class="breadcrumbs__current" aria-current="page"><?php echo esc_html( $university_item['label'] ); ?></span>
 				<?php endif; ?>

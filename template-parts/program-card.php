@@ -48,10 +48,11 @@ $university_thumb = get_post_thumbnail_id( $university_id );
 	<div class="program-card__body">
 		<?php
 		printf(
-			'<h%1$d class="program-card__title"><a class="program-card__link" href="%2$s">%3$s</a></h%1$d>',
+			'<h%1$d class="program-card__title"><a class="program-card__link" href="%2$s" data-track="%4$s">%3$s</a></h%1$d>',
 			(int) $university_level,
 			esc_url( get_permalink( $university_id ) ),
-			esc_html( $university_title )
+			esc_html( $university_title ),
+			program_track_attr( 'link', get_post_field( 'post_name', $university_id ), $args['section'], 'componentCard' ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 		);
 		?>
 		<span class="gold-underline"></span>

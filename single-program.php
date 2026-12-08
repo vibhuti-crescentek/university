@@ -68,7 +68,11 @@ while ( have_posts() ) :
 
 					<div class="program-hero__body">
 						<?php if ( $university_type ) : ?>
-							<a class="program-type-badge" href="<?php echo esc_url( get_term_link( $university_type ) ); ?>">
+							<a
+								class="program-type-badge"
+								href="<?php echo esc_url( get_term_link( $university_type ) ); ?>"
+								data-track="<?php echo program_track_attr( 'link', 'program-type-' . $university_type->slug, 'programme-overview', 'componentLink' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>"
+							>
 								<?php echo esc_html( $university_type->name ); ?>
 							</a>
 						<?php endif; ?>
@@ -94,13 +98,18 @@ while ( have_posts() ) :
 						<?php endif; ?>
 
 						<div class="program-actions">
-							<a class="btn btn--gold btn--pill" href="<?php echo esc_url( university_program_apply_url( $university_id ) ); ?>">
+							<a
+								class="btn btn--gold btn--pill"
+								href="<?php echo esc_url( university_program_apply_url( $university_id ) ); ?>"
+								data-track="<?php echo program_track_attr( 'link', 'apply-now', 'programme-overview', 'componentLink' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>"
+							>
 								<?php esc_html_e( 'Apply now', 'university' ); ?>
 							</a>
 							<button
 								type="button"
 								class="btn btn--outline btn--pill"
 								data-open-lead-form
+								data-track="<?php echo program_track_attr( 'button', 'open-enquiry-form', 'programme-overview', 'componentButton' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>"
 								data-programme="<?php echo esc_attr( get_post_field( 'post_name', $university_id ) ); ?>"
 								<?php if ( $university_type ) : ?>
 									data-level="<?php echo esc_attr( $university_type->slug ); ?>"
@@ -159,7 +168,11 @@ while ( have_posts() ) :
 				<?php endif; ?>
 
 				<p class="program-back">
-					<a class="program-back__link" href="<?php echo esc_url( $university_listing ); ?>">
+					<a
+						class="program-back__link"
+						href="<?php echo esc_url( $university_listing ); ?>"
+						data-track="<?php echo program_track_attr( 'link', 'back-to-programmes', 'programme-overview', 'componentLink' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>"
+					>
 						<span aria-hidden="true">&larr;</span>
 						<?php esc_html_e( 'Back to programmes', 'university' ); ?>
 					</a>
