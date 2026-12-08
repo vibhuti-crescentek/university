@@ -55,6 +55,9 @@ university/
 │   ├── cpt-program.php       # program CPT, program-type taxonomy, default terms, rewrite flush
 │   ├── rewrites.php          # Shared /programmes/{slug}/ routing, term links, slug-conflict guards
 │   ├── programmes.php        # Listing queries, program card helper, titles, REST listing endpoint
+│   ├── tracking.php          # program_track_attr(), payload validation, tracking script
+│   ├── logger.php            # JSON Lines writer for uploads/logs/
+│   ├── rest-tracking.php     # POST /wp-json/programs/v1/track
 │   ├── meta-program.php      # register_post_meta() fields and their sanitizers
 │   ├── admin-program-meta.php# "Program details" meta box: mount point, assets, secure save
 │   └── cli-seeder.php        # wp university seed-programs
@@ -65,6 +68,7 @@ university/
 │   ├── admin.scss            # Custom styles, scoped to .upm
 │   └── components/           # ProgramMetaApp, SectionCard, TextField, ImagePicker
 ├── src/interactivity/        # Programme filter store (Interactivity API script module)
+├── src/tracking/             # Delegated click listener (sendBeacon)
 ├── build/                    # Compiled by @wordpress/scripts (committed)
 ├── package.json
 ├── template-parts/
@@ -186,6 +190,130 @@ The page shows:
 - **Apply now**, a link to the Customizer option *Apply now URL*. When that option is empty it uses the header link URL, and the `university_program_apply_url` filter can change it;
 - **Enquire now**, a button that opens the lead-form popup with the program and its level already selected. The popup's program list comes from the published programs.
 
+## Click tracking
+
+Every link and button on the site has a `data-track` attribute with a JSON click payload. The format follows the brief:
+
+```json
+{"type":"click","event":"link","link":{"label":"apply-now"},"content_data":{"sectionName":"programme-overview","uiComponent":"componentLink"}}
+```
+
+### The helper
+
+Templates build the attribute with one helper (`inc/tracking.php`):
+
+```php
+<a href="…" data-track="<?php echo program_track_attr( 'link', 'apply-now', 'programme-overview', 'componentLink' ); ?>">
+```
+
+`program_track_attr( $event, $label, $section, $component )` does three things:
+
+- builds the payload as a PHP array, normalising the label to a slug;
+- encodes it with `wp_json_encode()`;
+- returns it escaped with `esc_attr()`.
+
+Menus built in **Appearance → Menus** get the attribute through the `nav_menu_link_attributes` filter. Core escapes those attributes itself, so the filter uses the unescaped builder `university_track_json()`.
+
+### What is tracked
+
+| Element | label | sectionName | uiComponent |
+|---------|-------|-------------|-------------|
+| Program card link | program slug | `programme-listing` | `componentCard` |
+| Filter items | `filter-all`, `filter-undergraduate`, `filter-postgraduate` | `programme-filter` | `componentFilter` |
+| Breadcrumb links | `breadcrumb-home`, `breadcrumb-programmes`, `breadcrumb-{type}` | `breadcrumbs` | `componentBreadcrumb` |
+| Program type link (detail page) | `program-type-{type}` | `programme-overview` | `componentLink` |
+| Back to programmes | `back-to-programmes` | `programme-overview` | `componentLink` |
+| Apply now | `apply-now` | `programme-overview` | `componentLink` |
+| Enquire now (button) | `open-enquiry-form` | `programme-overview` | `componentButton` |
+
+The rest of the site is tracked as well, so every clickable element is covered:
+
+- header: logo, menu, Apply Now, menu toggle and external link;
+- home page: slider arrows and dots, programme cards, "See More" buttons, CTAs and news links;
+- footer: links, phone and social icons;
+- lead form: close, privacy link and submit;
+- the 404 page's "Back to home" link.
+
+### In the browser
+
+`src/tracking/index.js` (built to `build/tracking.js`, about 0.7 KB) adds **one** click listener to `document`:
+
+1. It finds the closest `[data-track]` element and parses the attribute with `JSON.parse` inside `try/catch`. Invalid JSON is ignored.
+2. It sends the payload with `navigator.sendBeacon()`, or with `fetch( …, { keepalive: true } )` as a fallback.
+3. It never cancels the click, so navigation is never blocked or delayed, and a failed request is ignored.
+
+The listener is delegated, so cards that the filter inserts later are tracked without re-binding. It runs in the capture phase, so a handler that stops propagation can't hide a click from tracking.
+
+### Endpoint: `POST /wp-json/programs/v1/track`
+
+The route is **public**, because the visitors being tracked are not logged in. What protects it (`inc/rest-tracking.php`):
+
+- **Explicit `permission_callback`.** It requires a valid REST nonce (`wp_rest`) and enforces a rate limit.
+  - The nonce is printed on the page and sent in the endpoint URL, because `sendBeacon` cannot set headers. Requests that don't come from a page of this site are rejected.
+  - The rate limit is 120 events per visitor per minute, adjustable with the `university_track_rate_limit` filter. The counter key is an HMAC of the IP address and the minute, stored in a transient for one minute; the IP itself is never stored or logged.
+- **Size limit.** Bodies over 2 KB are rejected with **413**.
+- **Strict validation** (`university_validate_track_payload()`):
+  - `type` must be `click`;
+  - `event` must be `link` or `button`;
+  - the label must sit under the key named after the event and already be a slug of at most 64 characters;
+  - `content_data.sectionName` and `content_data.uiComponent` must be strings and are sanitized to short names;
+  - malformed or too-deeply nested JSON is rejected with **400**.
+- **Unknown keys dropped.** The payload is rebuilt from the known keys, so nothing else can reach the log.
+
+| Status | Meaning |
+|--------|---------|
+| 204 | Logged |
+| 400 | Invalid payload or malformed JSON |
+| 403 | Missing or invalid nonce |
+| 413 | Body too large |
+| 429 | Rate limit reached |
+| 500 | Log not writable |
+
+### Log file
+
+- **Location:** `wp-content/uploads/logs/data-track-YYYY-MM-DD.log`, one file per day (UTC). The brief asks both for `uploads/logs/data-track.log` and for daily files, so the name combines the two.
+- **Format:** JSON Lines. The server adds `timestamp` (ISO 8601, UTC) and `page_url`. `page_url` is the path of the page that sent the event, taken from the `Referer` header of this site with the query string dropped.
+- **Nothing personal is logged:** no IP address, user agent, email or cookie.
+- **Writes** use `file_put_contents( …, FILE_APPEND | LOCK_EX )`. If the folder or file isn't writable, the endpoint returns a 500 error instead of a PHP error.
+- **Created automatically:** the folder is created on the first event, with an `index.php` and an `.htaccess` deny rule.
+- **Filterable path:** change the location with the `university_track_log_path` filter. For example, to move the logs outside the web root:
+
+  ```php
+  add_filter( 'university_track_log_path', function ( $path, $time ) {
+  	return '/var/log/university/data-track-' . gmdate( 'Y-m-d', $time ) . '.log';
+  }, 10, 2 );
+  ```
+
+- **Not in Git:** logs live in `uploads/`, outside the theme repo, and `*.log` is also in `.gitignore`.
+
+> **nginx:** `.htaccess` only works on Apache. On nginx, including LocalWP, the log folder has to be denied in the server config:
+>
+> ```nginx
+> location ^~ /wp-content/uploads/logs/ {
+>     deny all;
+> }
+> ```
+>
+> In LocalWP, add it to `conf/nginx/site.conf.hbs` and restart the site.
+
+### Sample log
+
+Collected by clicking through the home page, the listing (filter, then a card loaded by the filter) and a program page:
+
+```
+{"timestamp":"2026-12-08T17:12:06+00:00","page_url":"/","payload":{"type":"click","event":"button","button":{"label":"hero-next-slide"},"content_data":{"sectionName":"hero","uiComponent":"componentSliderArrow"}}}
+{"timestamp":"2026-12-08T17:12:07+00:00","page_url":"/","payload":{"type":"click","event":"button","button":{"label":"open-apply-form"},"content_data":{"sectionName":"header","uiComponent":"componentButton"}}}
+{"timestamp":"2026-12-08T17:12:09+00:00","page_url":"/","payload":{"type":"click","event":"button","button":{"label":"close-lead-form"},"content_data":{"sectionName":"lead-form","uiComponent":"componentButton"}}}
+{"timestamp":"2026-12-08T17:12:10+00:00","page_url":"/","payload":{"type":"click","event":"link","link":{"label":"undergraduate-programmes"},"content_data":{"sectionName":"home-programmes","uiComponent":"componentCard"}}}
+{"timestamp":"2026-12-08T17:12:13+00:00","page_url":"/programmes/undergraduate","payload":{"type":"click","event":"link","link":{"label":"filter-postgraduate"},"content_data":{"sectionName":"programme-filter","uiComponent":"componentFilter"}}}
+{"timestamp":"2026-12-08T17:12:14+00:00","page_url":"/programmes/postgraduate","payload":{"type":"click","event":"link","link":{"label":"msc-data-science"},"content_data":{"sectionName":"programme-listing","uiComponent":"componentCard"}}}
+{"timestamp":"2026-12-08T17:12:16+00:00","page_url":"/programmes/msc-data-science","payload":{"type":"click","event":"button","button":{"label":"open-enquiry-form"},"content_data":{"sectionName":"programme-overview","uiComponent":"componentButton"}}}
+{"timestamp":"2026-12-08T17:12:17+00:00","page_url":"/programmes/msc-data-science","payload":{"type":"click","event":"link","link":{"label":"program-type-postgraduate"},"content_data":{"sectionName":"programme-overview","uiComponent":"componentLink"}}}
+{"timestamp":"2026-12-08T17:12:20+00:00","page_url":"/programmes/msc-data-science","payload":{"type":"click","event":"link","link":{"label":"breadcrumb-programmes"},"content_data":{"sectionName":"breadcrumbs","uiComponent":"componentBreadcrumb"}}}
+{"timestamp":"2026-12-08T17:12:22+00:00","page_url":"/programmes/msc-data-science","payload":{"type":"click","event":"link","link":{"label":"back-to-programmes"},"content_data":{"sectionName":"programme-overview","uiComponent":"componentLink"}}}
+{"timestamp":"2026-12-08T17:12:24+00:00","page_url":"/programmes/msc-data-science","payload":{"type":"click","event":"link","link":{"label":"apply-now"},"content_data":{"sectionName":"programme-overview","uiComponent":"componentLink"}}}
+```
+
 ## Git workflow
 
 `main → uat → dev → feature/*`. Each feature branch is created from `dev` and merged through a pull request.
@@ -197,3 +325,4 @@ The page shows:
 | `feature/cpt-setup` | Program CPT, taxonomy and terms, meta registration, WP-CLI seeder |
 | `feature/admin-ui` | React "Program details" meta box with repeater, media picker and secure save |
 | `feature/frontend` | `/programmes` routes, program card, listing and single templates, Interactivity API filter with REST endpoint |
+| `feature/tracking` | `data-track` on every link and button, delegated sendBeacon listener, validated REST endpoint, daily JSON Lines log |
