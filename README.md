@@ -15,7 +15,7 @@ I chose a **classic theme** because:
 1. Install WordPress 6.5+ (PHP 7.4+). LocalWP was used for development.
 2. Clone this repository into `wp-content/themes/university`.
 3. Activate **University** under Appearance → Themes.
-4. The compiled admin assets are committed in `build/`, so no build is needed to use the theme. To change them, install Node.js 20+ and run:
+4. The compiled assets (admin meta box, click tracking, programme filter) are committed in `build/`, so no build is needed to use the theme. To change them, install Node.js 20+ and run:
 
    ```
    npm install

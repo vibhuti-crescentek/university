@@ -27,14 +27,14 @@ $university_thumb = get_post_thumbnail_id( $university_id );
 	<div class="program-card__media">
 		<?php
 		if ( $university_thumb ) {
-			// Decorative here: the title link right below already names the program.
+			// Featured images are shared stock photos, so the program name is the most useful alt text.
 			echo wp_get_attachment_image(
 				$university_thumb,
 				'medium_large',
 				false,
 				array(
 					'class'   => 'program-card__img',
-					'alt'     => '',
+					'alt'     => wp_strip_all_tags( $university_title ),
 					'loading' => 'lazy',
 					'sizes'   => '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px',
 				)
