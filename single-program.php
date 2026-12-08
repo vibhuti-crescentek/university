@@ -55,6 +55,7 @@ while ( have_posts() ) :
 								'large',
 								array(
 									'class'         => 'program-hero__img',
+									'alt'           => wp_strip_all_tags( get_the_title() ),
 									'loading'       => 'eager',
 									'fetchpriority' => 'high',
 									'sizes'         => '(max-width: 768px) 100vw, 560px',
