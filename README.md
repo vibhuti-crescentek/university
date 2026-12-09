@@ -63,7 +63,8 @@ university/
 │   ├── class-university-flat-links-walker.php    # Footer menu walker (plain <a> links)
 │   ├── cpt-program.php       # program CPT, program-type taxonomy, default terms, rewrite flush
 │   ├── rewrites.php          # Shared /programmes/{slug}/ routing, term links, slug-conflict guards
-│   ├── programmes.php        # Listing queries, program card helper, titles, REST listing endpoint
+│   ├── programmes.php        # Listing queries, program card helper, titles, filter script
+│   ├── rest-listing.php      # GET /wp-json/programs/v1/listing (filter results)
 │   ├── tracking.php          # program_track_attr(), payload validation, tracking script
 │   ├── logger.php            # JSON Lines writer for uploads/logs/
 │   ├── rest-tracking.php     # POST /wp-json/programs/v1/track
@@ -191,7 +192,7 @@ Titles and breadcrumbs follow the context:
 The filter (All / Undergraduate / Postgraduate) uses the `university/programmes` store in `src/interactivity/programmes-filter.js`, loaded as a script module.
 
 - **Works without JavaScript.** Each filter is a real link to its URL. The server renders the page with the directives already applied (`wp_interactivity_process_directives()`), so the heading, active filter and breadcrumb are correct before any script runs.
-- **No page reload.** A click updates the heading, breadcrumb, active filter and document title at once. It then loads the cards from **`GET /wp-json/programs/v1/listing?type=`** (bonus). The endpoint renders the same card template, so the markup is identical. Responses are cached per filter, so each filter is fetched at most once.
+- **No page reload.** A click updates the heading, breadcrumb, active filter and document title at once. It then loads the cards from **`GET /wp-json/programs/v1/listing?type=`** (bonus, `inc/rest-listing.php`). The endpoint renders the same card template, so the markup is identical. Responses are cached per filter, so each filter is fetched at most once.
 - **History.** The URL changes with `history.pushState`, and Back/Forward restore the filter.
 - **Loading state:** a spinner is shown, the results are dimmed with `aria-busy`, and a status message is announced. An empty type shows an empty state with a link back to all programmes.
 - **Safe fallbacks:**
@@ -377,7 +378,7 @@ The PHP passes `phpcs --standard=WordPress` (WordPress Coding Standards 3) and `
 | WP-CLI seeder for the 10 programs | `inc/class-university-seed-programs-command.php`, `wp university seed-programs` (see Setup) |
 | One-click demo data importer (added after release 4) | `inc/class-university-demo-importer.php`, `inc/admin-demo-import.php` (see below) |
 | Cleanup of logs older than 30 days with WP-Cron | `inc/logger.php` (see below) |
-| Filter results fetched through the REST API | `GET /wp-json/programs/v1/listing` (see Programmes front end) |
+| Filter results fetched through the REST API | `inc/rest-listing.php`, `GET /wp-json/programs/v1/listing` (see Programmes front end) |
 
 ### Caching
 
@@ -498,6 +499,9 @@ The removal also deletes each image's resized copies itself: on Windows, core's 
 | #33 | `feature/log-location-docs` → `dev` | Reasoning for the log location and name; how the rewrite flush on `after_switch_theme` works |
 | #34 | `dev` → `uat` | Release 9: PR #33 |
 | #35 | `uat` → `main` | Release 9 to production |
+| #36 | `feature/rest-listing-file` → `dev` | Listing REST route moved into `inc/rest-listing.php` |
+| #37 | `dev` → `uat` | Release 10: PR #36 |
+| #38 | `uat` → `main` | Release 10 to production |
 
 Every feature branch is kept on GitHub after merging, so the history of each step stays visible.
 
