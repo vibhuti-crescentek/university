@@ -32,6 +32,11 @@ Prompts were given step by step, following the plan in `TASK-UNDERSTANDING.md`. 
 | 7 | "Merges: merge PR #8 and then PR #9 on GitHub. and open the uat → main PR." |
 | 7 | "merge pr 10" |
 | 7 | "add your prompt in AI-PROMPTS.md file" |
+| Package | "Can you generate full package with sample data and sort instruction document like how to add sample data and install theme" |
+| Package | "how to use this to add sample data", "how to use option 2 in live stage site" |
+| Importer | "Can i add option like themeforest theme where you have option for sample data importer which includ all images, posttypes and everything.. I mean theme itsef has its sample data importer" |
+| Importer | "yes go ahead" (reply to Claude's plan for Appearance → Import Demo Data) |
+| Importer | "yes, wait for the other session to merge" (another Claude session was editing the same repository) |
 
 Each "start step N" prompt pointed Claude to that step of the plan and to the matching section of the brief. Claude then:
 

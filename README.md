@@ -26,15 +26,18 @@ I chose a **classic theme** because:
    npm run test:php   # see Bonus work → Tests
    npm run test:e2e
    ```
-5. Create the sample content (10 programs, 5 per type, with featured images, meta and content sections):
+5. Create the sample content (10 programs, 5 per type, with featured images, meta and content sections). After activation a notice links to the importer. Use either:
 
-   ```
-   wp university seed-programs
-   ```
+   - **Appearance → Import Demo Data → Import demo data** (one click, no command line; see [Demo data importer](#demo-data-importer)), or
+   - WP-CLI:
 
-   The command is safe to run again: existing programs are skipped. `--force` overwrites them with the sample data, and `--reset` deletes them. The images come from the theme's `assets/images/` and are imported into the Media Library once.
+     ```
+     wp university seed-programs
+     ```
 
-   Or import the WXR export (see [Deliverables](#deliverables)) under Tools → Import → WordPress, with "Download and import file attachments" ticked.
+   Both are safe to run again: existing programs are skipped unless you choose to replace them (`--force`). Removing (`--reset`, add `--delete-images` for the images) deletes only the demo programs. The images come from the theme's `assets/images/` and are added to the Media Library once.
+
+   The WXR export (see [Deliverables](#deliverables)) also works under Tools → Import → WordPress, but its image links point to the development site, so images may not come across on other hosts.
 6. Optional: set the logo, contact details and social links under Appearance → Customize → Site details, and assign menus to the Primary, Footer quick links and Footer legal links locations. Until menus are assigned, the links from the design are shown.
 
 ## Folder structure
@@ -68,7 +71,9 @@ university/
 │   ├── schema.php            # JSON-LD (Course, BreadcrumbList) on program pages
 │   ├── meta-program.php      # register_post_meta() fields and their sanitizers
 │   ├── admin-program-meta.php# "Program details" meta box: mount point, assets, secure save
-│   └── class-university-seed-programs-command.php # wp university seed-programs
+│   ├── class-university-demo-importer.php         # Demo programs: data, import, remove, status
+│   ├── class-university-seed-programs-command.php # wp university seed-programs
+│   └── admin-demo-import.php # Appearance → Import Demo Data screen and activation notice
 ├── src/admin/                # React meta box (source)
 │   ├── index.js              # Mounts the app
 │   ├── state.js              # State shape, save format, validation
@@ -90,7 +95,9 @@ university/
 │   └── breadcrumbs.php       # Breadcrumb trail
 └── assets/
     ├── css/main.css
+    ├── css/admin-demo-import.css  # Importer screen styles, scoped to .udi
     ├── js/main.js
+    ├── js/admin-demo-import.js    # Importer screen: confirm on remove, busy state
     └── images/
 ```
 
@@ -351,6 +358,7 @@ The PHP passes `phpcs --standard=WordPress` (WordPress Coding Standards 3) and `
 | JSON-LD on the detail page | `inc/schema.php` (see below) |
 | Basic unit and e2e tests | `tests/` (see below) |
 | WP-CLI seeder for the 10 programs | `inc/class-university-seed-programs-command.php`, `wp university seed-programs` (see Setup) |
+| One-click demo data importer (added after release 4) | `inc/class-university-demo-importer.php`, `inc/admin-demo-import.php` (see below) |
 | Cleanup of logs older than 30 days with WP-Cron | `inc/logger.php` (see below) |
 | Filter results fetched through the REST API | `GET /wp-json/programs/v1/listing` (see Programmes front end) |
 
@@ -420,6 +428,18 @@ npm run test:e2e   # endpoint tests against http://university.local (or WP_BASE_
   It writes logs to a temporary folder only, and exits with status 1 on failure.
 - `tests/e2e/track-endpoint.mjs` sends 18 requests to the real endpoint and checks each status: 204, 400, 403 or 413, plus GET not routed. It needs Node 18+ and no packages. Its three accepted requests add three lines to today's log.
 
+### Demo data importer
+
+**Appearance → Import Demo Data** creates the same 10 programs as the WP-CLI seeder, from the theme's own files, so it works on any host without WP-CLI or downloads. Both use `University_Demo_Importer`, so the data and logic exist once.
+
+- **Status:** how many demo programs and images are on the site (Not imported / Partly imported / Imported), with previews of the images.
+- **Import:** adds what is missing; with **Replace programs that already exist** it resets them to the demo content. Program types are recreated if they were deleted. Takes about 20 seconds, mostly for the image sizes.
+- **Remove:** deletes only programs marked by the importer (`_university_seeded`), never programs added by hand; optionally the demo images too.
+- **Notice:** after the theme is activated, a notice links to the screen until programs exist or it is dismissed.
+- **Security:** `manage_options` and a nonce on every action; the forms post to `admin-post.php` and redirect back, so a reload never repeats an import. A request without a valid nonce gets HTTP 403.
+
+The removal also deletes each image's resized copies itself: on Windows, core's `wp_delete_attachment()` skips them (`path_is_absolute()` does not treat `C:/…` as absolute), and the next import would get `-1` file names.
+
 ## Git workflow
 
 `main → uat → dev → feature/*`. The repository started with only `main`; `uat` was created from `main`, and `dev` from `uat`. Each feature branch was created from the latest `dev` and merged through a pull request, one branch per plan step, with small `feat:`/`fix:`/`docs:`/`test:` commits. Nothing was pushed to `dev`, `uat` or `main` directly. `node_modules/` and logs are never committed; `build/` is, so the theme works without a build.
@@ -443,6 +463,12 @@ npm run test:e2e   # endpoint tests against http://university.local (or WP_BASE_
 | #15 | `feature/git-workflow-docs` → `dev` | This table |
 | #16 | `dev` → `uat` | Release 3: PR #15 |
 | #17 | `uat` → `main` | Release 3 to production |
+| #18 | `feature/security-standards` → `dev` | WordPress Coding Standards clean-up, class files, tracking log size cap |
+| #19 | `dev` → `uat` | Release 4: PR #18 |
+| #20 | `uat` → `main` | Release 4 to production |
+| #21 | `feature/demo-importer` → `dev` | One-click demo data importer (Appearance → Import Demo Data), shared with the WP-CLI seeder |
+| #22 | `dev` → `uat` | Release 5: PR #21 |
+| #23 | `uat` → `main` | Release 5 to production |
 
 Every feature branch is kept on GitHub after merging, so the history of each step stays visible.
 
@@ -451,7 +477,8 @@ Every feature branch is kept on GitHub after merging, so the history of each ste
 | Deliverable | Where |
 |-------------|-------|
 | Theme source | This repository (`main`) |
-| WXR export (10 programs with meta, program types, images, pages) | Shared separately: `university-content-YYYY-MM-DD.xml` |
+| Sample data | Built into the theme: Appearance → Import Demo Data, or `wp university seed-programs` |
+| WXR export (10 programs with meta, program types, images) | Shared separately in the install package, with the 12 images and a short install guide |
 | Tracking log | Shared separately: `data-track-YYYY-MM-DD.log`. On the site it is in `wp-content/uploads/logs/`. It is deliberately **not** in the repository. |
 | Sample log lines | [Sample log](#sample-log) above |
 | AI tools and prompts | [`AI-PROMPTS.md`](AI-PROMPTS.md) |
@@ -481,4 +508,5 @@ Estimates are from `TASK-UNDERSTANDING.md`.
 | 6 | Tracking | 1.5 h | _TBD_ | Added a rate limit, a 2 KB size limit and strict label validation. |
 | 7 | Testing, release, docs | 1 h | _TBD_ | Done after step 8, so the final test pass covered the bonus work too. |
 | 8 | Bonus | 1–2 h | _TBD_ | Caching, JSON-LD, log cleanup and tests all done. |
+| 9 | Demo data importer | not planned | _TBD_ | Added after release 4, so reviewers can load the sample data without WP-CLI. The WXR import could not bring the images across to other hosts. |
 | | **Total** | **13–14 h** | _TBD_ | |
