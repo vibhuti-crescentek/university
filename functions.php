@@ -23,6 +23,7 @@ $university_includes = array(
 	'inc/tracking.php',
 	'inc/logger.php',
 	'inc/rest-tracking.php',
+	'inc/class-university-demo-importer.php',
 	'inc/class-university-seed-programs-command.php',
 );
 
