@@ -7,7 +7,7 @@ The brief allows AI tools as long as they are listed with the prompts used. Ever
 | Tool | Used for |
 |------|----------|
 | **Claude Code** (Anthropic, Claude Opus model), in VS Code | Planning each step, writing and reviewing code, running WP-CLI, builds, linting and browser tests, writing commit messages, PR descriptions and README sections |
-| **ChatGPT** | Documentation support |
+| **ChatGPT** | Drafting the step-by-step plan document |
 
 ## Claude Code prompts
 
@@ -47,4 +47,4 @@ Each "start step N" prompt pointed Claude to that step of the plan and to the ma
 
 ## ChatGPT prompts
 
-_To be added: the prompts used for documentation support._
+ChatGPT was used to draft the step-by-step plan document ("University theme step by step plan"), which is not part of this repository. The exact prompts were not saved, so they are not listed here.
