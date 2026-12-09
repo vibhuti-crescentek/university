@@ -472,6 +472,9 @@ The removal also deletes each image's resized copies itself: on Windows, core's 
 | #24 | `feature/plan-vs-actual` → `dev` | Plan vs Actual times |
 | #25 | `dev` → `uat` | Release 6: PR #24 |
 | #26 | `uat` → `main` | Release 6 to production |
+| #27 | `feature/ai-prompts-chatgpt` → `dev` | ChatGPT use in `AI-PROMPTS.md` |
+| #28 | `dev` → `uat` | Release 7: PR #27 |
+| #29 | `uat` → `main` | Release 7 to production |
 
 Every feature branch is kept on GitHub after merging, so the history of each step stays visible.
 
