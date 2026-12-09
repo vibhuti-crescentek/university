@@ -68,11 +68,11 @@ WP_CLI::log( 'university_validate_track_payload()' );
 
 $university_assert( 'accepts a valid payload', university_validate_track_payload( $university_valid ) === $university_valid );
 
-$university_extra                         = $university_valid;
-$university_extra['email']                = 'someone@example.com';
-$university_extra['link']['x']            = 1;
-$university_extra['content_data']['ip']   = '1.2.3.4';
-$university_extra['button']               = array( 'label' => 'other' );
+$university_extra                       = $university_valid;
+$university_extra['email']              = 'someone@example.com';
+$university_extra['link']['x']          = 1;
+$university_extra['content_data']['ip'] = '1.2.3.4';
+$university_extra['button']             = array( 'label' => 'other' );
 $university_assert( 'drops unknown keys', university_validate_track_payload( $university_extra ) === $university_valid, university_validate_track_payload( $university_extra ) );
 
 $university_invalid = array(
@@ -85,8 +85,24 @@ $university_invalid = array(
 	'label too long'           => array_merge( $university_valid, array( 'link' => array( 'label' => str_repeat( 'a', 65 ) ) ) ),
 	'label not a string'       => array_merge( $university_valid, array( 'link' => array( 'label' => array( 'a' ) ) ) ),
 	'content_data missing'     => array_diff_key( $university_valid, array( 'content_data' => true ) ),
-	'sectionName not a string' => array_merge( $university_valid, array( 'content_data' => array( 'sectionName' => 5, 'uiComponent' => 'c' ) ) ),
-	'uiComponent empty'        => array_merge( $university_valid, array( 'content_data' => array( 'sectionName' => 's', 'uiComponent' => '<>' ) ) ),
+	'sectionName not a string' => array_merge(
+		$university_valid,
+		array(
+			'content_data' => array(
+				'sectionName' => 5,
+				'uiComponent' => 'c',
+			),
+		)
+	),
+	'uiComponent empty'        => array_merge(
+		$university_valid,
+		array(
+			'content_data' => array(
+				'sectionName' => 's',
+				'uiComponent' => '<>',
+			),
+		)
+	),
 );
 
 foreach ( $university_invalid as $university_name => $university_payload ) {
@@ -104,7 +120,7 @@ $university_path_filter = static function ( $path, $time ) use ( $university_dir
 };
 add_filter( 'university_track_log_path', $university_path_filter, 10, 2 );
 
-$university_assert( 'path is filterable and daily', $university_dir . '/data-track-2026-10-01.log' === university_track_log_path( $university_now ), university_track_log_path( $university_now ) );
+$university_assert( 'path is filterable and daily', university_track_log_path( $university_now ) === $university_dir . '/data-track-2026-10-01.log', university_track_log_path( $university_now ) );
 
 $university_written = university_track_log( $university_valid, '/programmes/undergraduate' );
 $university_file    = university_track_log_path();
@@ -118,6 +134,15 @@ $university_assert( 'creates index.php and a deny rule', file_exists( $universit
 
 university_track_log( $university_valid, '/' );
 $university_assert( 'appends instead of overwriting', 2 === count( file( $university_file ) ) );
+
+$university_cap = static function () {
+	return 1; // Smaller than the file written above, so the file counts as full.
+};
+add_filter( 'university_track_log_max_bytes', $university_cap );
+$university_full = university_track_log( $university_valid, '/' );
+remove_filter( 'university_track_log_max_bytes', $university_cap );
+$university_assert( 'full daily file refuses events with a 507 WP_Error', is_wp_error( $university_full ) && 507 === $university_full->get_error_data()['status'], $university_full );
+$university_assert( 'full daily file is left unchanged', 2 === count( file( $university_file ) ) );
 
 foreach ( array( '2026-08-01', '2026-08-31', '2026-09-01', '2026-09-30' ) as $university_day ) {
 	file_put_contents( "{$university_dir}/data-track-{$university_day}.log", "{}\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
