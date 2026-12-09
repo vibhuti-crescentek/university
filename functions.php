@@ -19,6 +19,7 @@ $university_includes = array(
 	'inc/admin-program-meta.php',
 	'inc/cache.php',
 	'inc/programmes.php',
+	'inc/rest-listing.php',
 	'inc/schema.php',
 	'inc/tracking.php',
 	'inc/logger.php',
