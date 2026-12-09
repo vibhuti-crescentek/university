@@ -469,6 +469,9 @@ The removal also deletes each image's resized copies itself: on Windows, core's 
 | #21 | `feature/demo-importer` → `dev` | One-click demo data importer (Appearance → Import Demo Data), shared with the WP-CLI seeder |
 | #22 | `dev` → `uat` | Release 5: PR #21 |
 | #23 | `uat` → `main` | Release 5 to production |
+| #24 | `feature/plan-vs-actual` → `dev` | Plan vs Actual times |
+| #25 | `dev` → `uat` | Release 6: PR #24 |
+| #26 | `uat` → `main` | Release 6 to production |
 
 Every feature branch is kept on GitHub after merging, so the history of each step stays visible.
 
