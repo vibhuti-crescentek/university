@@ -25,6 +25,7 @@ $university_includes = array(
 	'inc/rest-tracking.php',
 	'inc/class-university-demo-importer.php',
 	'inc/class-university-seed-programs-command.php',
+	'inc/admin-demo-import.php',
 );
 
 foreach ( $university_includes as $university_file ) {
