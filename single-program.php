@@ -16,10 +16,10 @@ get_header();
 while ( have_posts() ) :
 	the_post();
 
-	$university_id       = get_the_ID();
-	$university_meta     = university_get_program_meta( $university_id );
-	$university_type     = university_get_program_primary_type( $university_id );
-	$university_listing  = get_post_type_archive_link( 'program' );
+	$university_id      = get_the_ID();
+	$university_meta    = university_get_program_meta( $university_id );
+	$university_type    = university_get_program_primary_type( $university_id );
+	$university_listing = get_post_type_archive_link( 'program' );
 
 	$university_crumbs = array(
 		array(

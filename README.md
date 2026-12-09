@@ -57,6 +57,7 @@ university/
 │   ├── enqueue.php           # Styles and scripts
 │   ├── customizer.php        # Contact details and external links
 │   ├── template-functions.php# Asset/image/logo helpers, menu helpers
+│   ├── class-university-flat-links-walker.php    # Footer menu walker (plain <a> links)
 │   ├── cpt-program.php       # program CPT, program-type taxonomy, default terms, rewrite flush
 │   ├── rewrites.php          # Shared /programmes/{slug}/ routing, term links, slug-conflict guards
 │   ├── programmes.php        # Listing queries, program card helper, titles, REST listing endpoint
@@ -67,7 +68,7 @@ university/
 │   ├── schema.php            # JSON-LD (Course, BreadcrumbList) on program pages
 │   ├── meta-program.php      # register_post_meta() fields and their sanitizers
 │   ├── admin-program-meta.php# "Program details" meta box: mount point, assets, secure save
-│   └── cli-seeder.php        # wp university seed-programs
+│   └── class-university-seed-programs-command.php # wp university seed-programs
 ├── src/admin/                # React meta box (source)
 │   ├── index.js              # Mounts the app
 │   ├── state.js              # State shape, save format, validation
@@ -278,12 +279,14 @@ The route is **public**, because the visitors being tracked are not logged in. W
 | 413 | Body too large |
 | 429 | Rate limit reached |
 | 500 | Log not writable |
+| 507 | Today's log file reached its size cap |
 
 ### Log file
 
 - **Location:** `wp-content/uploads/logs/data-track-YYYY-MM-DD.log`, one file per day (UTC). The brief asks both for `uploads/logs/data-track.log` and for daily files, so the name combines the two.
 - **Format:** JSON Lines. The server adds `timestamp` (ISO 8601, UTC) and `page_url`. `page_url` is the path of the page that sent the event, taken from the `Referer` header of this site with the query string dropped.
 - **Nothing personal is logged:** no IP address, user agent, email or cookie.
+- **Size cap:** each daily file stops accepting events at 20 MB, about 70,000 events, and the endpoint then returns 507. The per-IP rate limit cannot stop a flood from many addresses, so the cap keeps such a flood from filling the disk. Change it with the `university_track_log_max_bytes` filter (0 for no limit).
 - **Writes** use `file_put_contents( …, FILE_APPEND | LOCK_EX )`. If the folder or file isn't writable, the endpoint returns a 500 error instead of a PHP error.
 - **Created automatically:** the folder is created on the first event, with an `index.php` and an `.htaccess` deny rule.
 - **Filterable path:** change the location with the `university_track_log_path` filter. For example, to move the logs outside the web root:
@@ -324,6 +327,22 @@ Collected by clicking through the home page, the listing (filter, then a card lo
 {"timestamp":"2026-12-08T17:12:24+00:00","page_url":"/programmes/msc-data-science","payload":{"type":"click","event":"link","link":{"label":"apply-now"},"content_data":{"sectionName":"programme-overview","uiComponent":"componentLink"}}}
 ```
 
+## Security and coding standards
+
+The PHP passes `phpcs --standard=WordPress` (WordPress Coding Standards 3) and `PHPCompatibilityWP` for PHP 7.4+ with no errors or warnings. The JavaScript and SCSS pass `npm run lint:js` and `npm run lint:css`.
+
+| Risk | Protection |
+|------|------------|
+| Cross-site scripting | Every value is escaped at output (`esc_html`, `esc_attr`, `esc_url`, `wp_kses_post`). `data-track` is built only by `program_track_attr()` (`esc_attr( wp_json_encode() )`). JSON-LD is encoded with `JSON_HEX_TAG` so it cannot close its `<script>`. The filter inserts HTML only from this site's own listing endpoint, built from the same escaped templates. |
+| Forged or unauthorised saves | The meta box save checks a nonce and `current_user_can( 'edit_post' )`, and skips autosaves and revisions. Meta saved through the REST API needs the same capability (`auth_callback`). |
+| Malicious input | Short fields: `sanitize_text_field`, capped at 50 characters. Section descriptions: `wp_kses_post`. Images: must be image attachments. The academic year format is validated on save. Each Customizer setting has a sanitize callback. |
+| Tracking endpoint abuse | REST nonce, per-IP rate limit (keyed by an HMAC of `REMOTE_ADDR`; forwarded headers that a client can fake are ignored), 2 KB body limit, strict allow-list validation that drops unknown keys, and a daily log size cap. |
+| Log injection or leaks | Each event is one `wp_json_encode` line, so a payload cannot add lines. No IP address, user agent, email or cookie is logged. The log folder has `index.php` and an `.htaccess` deny rule; on nginx add the rule above. |
+| SQL injection | No raw SQL: only `WP_Query`, `get_posts` and the meta and term APIs. |
+| Direct file access | Every PHP file exits unless `ABSPATH` is defined, except the generated `build/*.asset.php` files, which only return an array. |
+| Tab-nabbing | Every `target="_blank"` link has `rel="noopener noreferrer"`. |
+| Theme replaced by an update | `Update URI: false` and a filter stop WordPress offering the unrelated WordPress.org "University" theme as an update. |
+
 ## Bonus work
 
 | Bonus item | Where |
@@ -331,7 +350,7 @@ Collected by clicking through the home page, the listing (filter, then a card lo
 | Transient/object caching for queries | `inc/cache.php` (see below) |
 | JSON-LD on the detail page | `inc/schema.php` (see below) |
 | Basic unit and e2e tests | `tests/` (see below) |
-| WP-CLI seeder for the 10 programs | `inc/cli-seeder.php`, `wp university seed-programs` (see Setup) |
+| WP-CLI seeder for the 10 programs | `inc/class-university-seed-programs-command.php`, `wp university seed-programs` (see Setup) |
 | Cleanup of logs older than 30 days with WP-Cron | `inc/logger.php` (see below) |
 | Filter results fetched through the REST API | `GET /wp-json/programs/v1/listing` (see Programmes front end) |
 
