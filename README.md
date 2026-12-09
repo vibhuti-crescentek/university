@@ -119,7 +119,7 @@ university/
 
 All meta is registered with `register_post_meta()` and `show_in_rest => true`. Writes require `edit_post` on the program. `content_sections` has a strict REST schema (`additionalProperties: false`) and a sanitizer that drops unknown keys and empty rows, allows safe HTML in descriptions (`wp_kses_post`), and keeps an image only if the ID is an image attachment.
 
-Rewrite rules are flushed once whenever `UNIVERSITY_REWRITE_VERSION` changes and after the theme is activated (`after_switch_theme`), because themes have no activation hook.
+Rewrite rules are flushed once whenever `UNIVERSITY_REWRITE_VERSION` changes and after the theme is activated (`after_switch_theme`), because themes have no activation hook. The `after_switch_theme` handler clears the stored version, and `university_maybe_flush_rewrites()` flushes later in the same `init`. Tested: on the first request after a switch, `/programmes/` already returns 200.
 
 ## Program admin UI
 
@@ -290,7 +290,9 @@ The route is **public**, because the visitors being tracked are not logged in. W
 
 ### Log file
 
-- **Location:** `wp-content/uploads/logs/data-track-YYYY-MM-DD.log`, one file per day (UTC). The brief asks both for `uploads/logs/data-track.log` and for daily files, so the name combines the two.
+- **Location:** `wp-content/uploads/logs/data-track-YYYY-MM-DD.log`, one file per day (UTC). This was confirmed as acceptable. The reasoning:
+  - **Why `uploads/logs/`:** the brief prefers outside the web root "if possible", but a theme can't rely on a writable folder there on every host (shared and managed hosting often allow none). `uploads/` is always writable by WordPress, isn't replaced when the theme is updated, and is outside the Git repository. The folder is protected with an `index.php` and an `.htaccess` deny rule; nginx needs the rule below. Where the host allows it, the `university_track_log_path` filter moves the logs outside the web root.
+  - **Why this name:** the brief asks both for `uploads/logs/data-track.log` and for daily files such as `tracking-2026-10-01.log`, so the name combines the two. Daily files keep each file small, let the 30-day cleanup delete whole files by date, and make the size cap apply per day.
 - **Format:** JSON Lines. The server adds `timestamp` (ISO 8601, UTC) and `page_url`. `page_url` is the path of the page that sent the event, taken from the `Referer` header of this site with the query string dropped.
 - **Nothing personal is logged:** no IP address, user agent, email or cookie.
 - **Size cap:** each daily file stops accepting events at 20 MB, about 70,000 events, and the endpoint then returns 507. The per-IP rate limit cannot stop a flood from many addresses, so the cap keeps such a flood from filling the disk. Change it with the `university_track_log_max_bytes` filter (0 for no limit).
@@ -493,6 +495,9 @@ The removal also deletes each image's resized copies itself: on Windows, core's 
 | #30 | `feature/sample-log` → `dev` | New 14-line sample log covering every tracked element |
 | #31 | `dev` → `uat` | Release 8: PR #30 |
 | #32 | `uat` → `main` | Release 8 to production |
+| #33 | `feature/log-location-docs` → `dev` | Reasoning for the log location and name; how the rewrite flush on `after_switch_theme` works |
+| #34 | `dev` → `uat` | Release 9: PR #33 |
+| #35 | `uat` → `main` | Release 9 to production |
 
 Every feature branch is kept on GitHub after merging, so the history of each step stays visible.
 
