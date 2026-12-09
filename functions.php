@@ -9,6 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 $university_includes = array(
 	'inc/template-functions.php',
+	'inc/class-university-flat-links-walker.php',
 	'inc/setup.php',
 	'inc/customizer.php',
 	'inc/enqueue.php',
@@ -22,7 +23,7 @@ $university_includes = array(
 	'inc/tracking.php',
 	'inc/logger.php',
 	'inc/rest-tracking.php',
-	'inc/cli-seeder.php',
+	'inc/class-university-seed-programs-command.php',
 );
 
 foreach ( $university_includes as $university_file ) {

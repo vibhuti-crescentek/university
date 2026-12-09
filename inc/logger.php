@@ -77,6 +77,14 @@ function university_track_log( array $payload, $page_url ) {
 		return new WP_Error( 'university_track_log_unwritable', __( 'The tracking log folder is not writable.', 'university' ), array( 'status' => 500 ) );
 	}
 
+	// A cap on each daily file, so a flood of fake events from many IP addresses (which the
+	// per-IP rate limit cannot stop) cannot fill the disk.
+	$max_bytes = university_track_log_max_bytes();
+	clearstatcache( true, $path );
+	if ( $max_bytes && file_exists( $path ) && filesize( $path ) >= $max_bytes ) {
+		return new WP_Error( 'university_track_log_full', __( 'The tracking log for today is full.', 'university' ), array( 'status' => 507 ) );
+	}
+
 	$line = wp_json_encode(
 		array(
 			'timestamp' => gmdate( 'c', $now ),
@@ -94,6 +102,21 @@ function university_track_log( array $payload, $page_url ) {
 	}
 
 	return true;
+}
+
+/**
+ * Largest size of one daily log file, in bytes. 0 means no limit.
+ *
+ * @return int
+ */
+function university_track_log_max_bytes() {
+	/**
+	 * Filters the size cap of each daily log file. Once a file reaches it, events are refused
+	 * (HTTP 507) until the next day's file starts. Return 0 for no limit.
+	 *
+	 * @param int $bytes Default 20 MB, roughly 70,000 events.
+	 */
+	return max( 0, (int) apply_filters( 'university_track_log_max_bytes', 20 * MB_IN_BYTES ) );
 }
 
 /**

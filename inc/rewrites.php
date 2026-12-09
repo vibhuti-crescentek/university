@@ -184,6 +184,16 @@ function university_unique_program_type_slug( $data, $taxonomy ) {
 	return $data;
 }
 add_filter( 'wp_insert_term_data', 'university_unique_program_type_slug', 10, 2 );
-add_filter( 'wp_update_term_data', static function ( $data, $term_id, $taxonomy ) {
+
+/**
+ * Same check when a program type is edited.
+ *
+ * @param array  $data     Term data.
+ * @param int    $term_id  Term ID.
+ * @param string $taxonomy Taxonomy.
+ * @return array
+ */
+function university_unique_program_type_slug_on_update( $data, $term_id, $taxonomy ) {
 	return university_unique_program_type_slug( $data, $taxonomy );
-}, 10, 3 );
+}
+add_filter( 'wp_update_term_data', 'university_unique_program_type_slug_on_update', 10, 3 );
