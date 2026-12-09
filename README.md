@@ -469,6 +469,9 @@ The removal also deletes each image's resized copies itself: on Windows, core's 
 | #21 | `feature/demo-importer` → `dev` | One-click demo data importer (Appearance → Import Demo Data), shared with the WP-CLI seeder |
 | #22 | `dev` → `uat` | Release 5: PR #21 |
 | #23 | `uat` → `main` | Release 5 to production |
+| #24 | `feature/plan-vs-actual` → `dev` | Plan vs Actual times |
+| #25 | `dev` → `uat` | Release 6: PR #24 |
+| #26 | `uat` → `main` | Release 6 to production |
 
 Every feature branch is kept on GitHub after merging, so the history of each step stays visible.
 
@@ -495,18 +498,17 @@ Before the release PRs, on WordPress 7.1.5 / PHP 8.2 (LocalWP, nginx):
 
 ## Plan vs Actual
 
-Estimates are from `TASK-UNDERSTANDING.md`.
+Estimates are from `TASK-UNDERSTANDING.md`. Actual times are elapsed time measured from GitHub PR timestamps (from the previous step's merge to this step's merge), working with Claude Code. They exclude time outside these sessions, such as the video.
 
 | # | Work | Planned | Actual | Notes |
 |---|------|---------|--------|-------|
-| 0 | Local setup | 30 min | _TBD_ | Node.js was installed during step 4. |
-| 1 | Task understanding | 1 h | _TBD_ | |
-| 2 | Theme setup | 2.5 h | _TBD_ | Theme screenshot added. |
-| 3 | CPT, taxonomy, seeder | 1.5 h | _TBD_ | |
-| 4 | React meta box | 2 h | _TBD_ | Repeater with reorder, collapse and media picker, as flagged in the risks. |
-| 5 | Front end and filter | 3 h | _TBD_ | Shared `/programmes/{slug}` routing for terms and programs needed slug-conflict guards. The filter's back button needed `history.state` to be kept for core's router. |
-| 6 | Tracking | 1.5 h | _TBD_ | Added a rate limit, a 2 KB size limit and strict label validation. |
-| 7 | Testing, release, docs | 1 h | _TBD_ | Done after step 8, so the final test pass covered the bonus work too. |
-| 8 | Bonus | 1–2 h | _TBD_ | Caching, JSON-LD, log cleanup and tests all done. |
-| 9 | Demo data importer | not planned | _TBD_ | Added after release 4, so reviewers can load the sample data without WP-CLI. The WXR import could not bring the images across to other hosts. |
-| | **Total** | **13–14 h** | _TBD_ | |
+| 0–2 | Local setup, task understanding, theme setup | 4 h | ~4 h 25 min | One figure: no PR was opened before PR #1, so Git can't split these steps (repo created 16:34 IST → PR #2 merged 20:57 IST on 8 Dec). Node.js was installed during step 4. Theme screenshot added. |
+| 3 | CPT, taxonomy, seeder | 1.5 h | ~40 min | |
+| 4 | React meta box | 2 h | ~30 min | Repeater with reorder, collapse and media picker, as flagged in the risks. |
+| 5 | Front end and filter | 3 h | ~25 min | Shared `/programmes/{slug}` routing for terms and programs needed slug-conflict guards. The filter's back button needed `history.state` to be kept for core's router. |
+| 6 | Tracking | 1.5 h | ~20 min | Added a rate limit, a 2 KB size limit and strict label validation. |
+| 7 | Testing, release, docs | 1 h | ~50 min | Done after step 8, so the final test pass covered the bonus work too. Includes releases 1–3 (PRs #8–#17). |
+| 8 | Bonus | 1–2 h | ~10 min | Caching, JSON-LD, log cleanup and tests all done. |
+| — | Coding standards and log size cap | not planned | ~55 min | Release 4 (PRs #18–#20) on 9 Dec: WordPress Coding Standards clean-up and a daily log size cap. |
+| 9 | Demo data importer | not planned | ~50 min | Release 5 (PRs #21–#23), so reviewers can load the sample data without WP-CLI. The WXR import could not bring the images across to other hosts. |
+| | **Total** | **13–14 h** | **~9 h** | About 4 h less than planned, even with the two unplanned releases. Claude Code wrote most of the code; the steps after setup each took a fraction of the estimate. |
