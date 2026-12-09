@@ -83,12 +83,12 @@ $university_fields = array(
 			'label'   => __( 'Country', 'university' ),
 			'type'    => 'select',
 			'options' => array(
-				'india' => __( 'India', 'university' ),
-				'uk'    => __( 'United Kingdom', 'university' ),
-				'uae'   => __( 'United Arab Emirates', 'university' ),
-				'usa'   => __( 'United States', 'university' ),
+				'india'  => __( 'India', 'university' ),
+				'uk'     => __( 'United Kingdom', 'university' ),
+				'uae'    => __( 'United Arab Emirates', 'university' ),
+				'usa'    => __( 'United States', 'university' ),
 				'canada' => __( 'Canada', 'university' ),
-				'other' => __( 'Other', 'university' ),
+				'other'  => __( 'Other', 'university' ),
 			),
 		),
 		array(

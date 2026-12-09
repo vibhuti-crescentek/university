@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$university_news = array(
+$university_news     = array(
 	array( 'news-1.png', __( 'DNA strand and bio-molecular research', 'university' ), __( 'University of Toronto launches new research initiative focused on sustainable energy solutions', 'university' ) ),
 	array( 'news-2.png', __( 'Engineers on a building site with laptops', 'university' ), __( 'Harvard University celebrates the completion of a state-of-the-art science building', 'university' ) ),
 	array( 'news-3.png', __( 'Bird soaring in a cloud-filled blue sky', 'university' ), __( 'Stanford researchers publish groundbreaking study on artificial intelligence ethics', 'university' ) ),
