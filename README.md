@@ -318,21 +318,36 @@ The route is **public**, because the visitors being tracked are not logged in. W
 
 ### Sample log
 
-Collected by clicking through the home page, the listing (filter, then a card loaded by the filter) and a program page:
+Recorded on 9 Dec 2026 by clicking through the site in a browser, as a visitor would: the home page, then the listing (all three filter items, then a card the filter rendered), then a program page. These are the 14 lines that run wrote to `data-track-2026-12-09.log`, unedited:
 
 ```
-{"timestamp":"2026-12-08T17:12:06+00:00","page_url":"/","payload":{"type":"click","event":"button","button":{"label":"hero-next-slide"},"content_data":{"sectionName":"hero","uiComponent":"componentSliderArrow"}}}
-{"timestamp":"2026-12-08T17:12:07+00:00","page_url":"/","payload":{"type":"click","event":"button","button":{"label":"open-apply-form"},"content_data":{"sectionName":"header","uiComponent":"componentButton"}}}
-{"timestamp":"2026-12-08T17:12:09+00:00","page_url":"/","payload":{"type":"click","event":"button","button":{"label":"close-lead-form"},"content_data":{"sectionName":"lead-form","uiComponent":"componentButton"}}}
-{"timestamp":"2026-12-08T17:12:10+00:00","page_url":"/","payload":{"type":"click","event":"link","link":{"label":"undergraduate-programmes"},"content_data":{"sectionName":"home-programmes","uiComponent":"componentCard"}}}
-{"timestamp":"2026-12-08T17:12:13+00:00","page_url":"/programmes/undergraduate","payload":{"type":"click","event":"link","link":{"label":"filter-postgraduate"},"content_data":{"sectionName":"programme-filter","uiComponent":"componentFilter"}}}
-{"timestamp":"2026-12-08T17:12:14+00:00","page_url":"/programmes/postgraduate","payload":{"type":"click","event":"link","link":{"label":"msc-data-science"},"content_data":{"sectionName":"programme-listing","uiComponent":"componentCard"}}}
-{"timestamp":"2026-12-08T17:12:16+00:00","page_url":"/programmes/msc-data-science","payload":{"type":"click","event":"button","button":{"label":"open-enquiry-form"},"content_data":{"sectionName":"programme-overview","uiComponent":"componentButton"}}}
-{"timestamp":"2026-12-08T17:12:17+00:00","page_url":"/programmes/msc-data-science","payload":{"type":"click","event":"link","link":{"label":"program-type-postgraduate"},"content_data":{"sectionName":"programme-overview","uiComponent":"componentLink"}}}
-{"timestamp":"2026-12-08T17:12:20+00:00","page_url":"/programmes/msc-data-science","payload":{"type":"click","event":"link","link":{"label":"breadcrumb-programmes"},"content_data":{"sectionName":"breadcrumbs","uiComponent":"componentBreadcrumb"}}}
-{"timestamp":"2026-12-08T17:12:22+00:00","page_url":"/programmes/msc-data-science","payload":{"type":"click","event":"link","link":{"label":"back-to-programmes"},"content_data":{"sectionName":"programme-overview","uiComponent":"componentLink"}}}
-{"timestamp":"2026-12-08T17:12:24+00:00","page_url":"/programmes/msc-data-science","payload":{"type":"click","event":"link","link":{"label":"apply-now"},"content_data":{"sectionName":"programme-overview","uiComponent":"componentLink"}}}
+{"timestamp":"2026-12-09T07:32:40+00:00","page_url":"/","payload":{"type":"click","event":"button","button":{"label":"hero-next-slide"},"content_data":{"sectionName":"hero","uiComponent":"componentSliderArrow"}}}
+{"timestamp":"2026-12-09T07:32:41+00:00","page_url":"/","payload":{"type":"click","event":"button","button":{"label":"open-apply-form"},"content_data":{"sectionName":"header","uiComponent":"componentButton"}}}
+{"timestamp":"2026-12-09T07:32:42+00:00","page_url":"/","payload":{"type":"click","event":"button","button":{"label":"close-lead-form"},"content_data":{"sectionName":"lead-form","uiComponent":"componentButton"}}}
+{"timestamp":"2026-12-09T07:32:43+00:00","page_url":"/","payload":{"type":"click","event":"link","link":{"label":"undergraduate-programmes"},"content_data":{"sectionName":"home-programmes","uiComponent":"componentCard"}}}
+{"timestamp":"2026-12-09T07:32:45+00:00","page_url":"/programmes/undergraduate","payload":{"type":"click","event":"link","link":{"label":"filter-postgraduate"},"content_data":{"sectionName":"programme-filter","uiComponent":"componentFilter"}}}
+{"timestamp":"2026-12-09T07:32:46+00:00","page_url":"/programmes/postgraduate","payload":{"type":"click","event":"link","link":{"label":"filter-all"},"content_data":{"sectionName":"programme-filter","uiComponent":"componentFilter"}}}
+{"timestamp":"2026-12-09T07:32:46+00:00","page_url":"/programmes","payload":{"type":"click","event":"link","link":{"label":"filter-undergraduate"},"content_data":{"sectionName":"programme-filter","uiComponent":"componentFilter"}}}
+{"timestamp":"2026-12-09T07:32:48+00:00","page_url":"/programmes/undergraduate","payload":{"type":"click","event":"link","link":{"label":"ba-psychology"},"content_data":{"sectionName":"programme-listing","uiComponent":"componentCard"}}}
+{"timestamp":"2026-12-09T07:32:50+00:00","page_url":"/programmes/ba-psychology","payload":{"type":"click","event":"button","button":{"label":"open-enquiry-form"},"content_data":{"sectionName":"programme-overview","uiComponent":"componentButton"}}}
+{"timestamp":"2026-12-09T07:32:51+00:00","page_url":"/programmes/ba-psychology","payload":{"type":"click","event":"link","link":{"label":"program-type-undergraduate"},"content_data":{"sectionName":"programme-overview","uiComponent":"componentLink"}}}
+{"timestamp":"2026-12-09T07:32:53+00:00","page_url":"/programmes/ba-psychology","payload":{"type":"click","event":"link","link":{"label":"breadcrumb-undergraduate"},"content_data":{"sectionName":"breadcrumbs","uiComponent":"componentBreadcrumb"}}}
+{"timestamp":"2026-12-09T07:32:56+00:00","page_url":"/programmes/ba-psychology","payload":{"type":"click","event":"link","link":{"label":"breadcrumb-programmes"},"content_data":{"sectionName":"breadcrumbs","uiComponent":"componentBreadcrumb"}}}
+{"timestamp":"2026-12-09T07:32:58+00:00","page_url":"/programmes/ba-psychology","payload":{"type":"click","event":"link","link":{"label":"back-to-programmes"},"content_data":{"sectionName":"programme-overview","uiComponent":"componentLink"}}}
+{"timestamp":"2026-12-09T07:33:00+00:00","page_url":"/programmes/ba-psychology","payload":{"type":"click","event":"link","link":{"label":"apply-now"},"content_data":{"sectionName":"programme-overview","uiComponent":"componentLink"}}}
 ```
+
+| Line | Element | Shows |
+|------|---------|-------|
+| 1–3 | Hero slider arrow, header "Apply now" button, lead-form close button | Buttons on the home page (`event: button`) |
+| 4 | Home "Undergraduate programmes" card | A link that navigates away is still logged |
+| 5–7 | Filter bar: Postgraduate, All, Undergraduate | All three filter items. `page_url` changes with each one, because the filter updates the URL with `history.pushState` and no reload |
+| 8 | Program card link (`ba-psychology`) | A card rendered by the filter is tracked without re-binding |
+| 9 | "Enquire now" button | |
+| 10 | Program type link | |
+| 11–12 | Breadcrumb links (Undergraduate, Programmes) | |
+| 13 | "Back to programmes" link | |
+| 14 | "Apply now" link | |
 
 ## Security and coding standards
 
