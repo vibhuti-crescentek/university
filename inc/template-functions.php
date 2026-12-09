@@ -76,7 +76,7 @@ function university_image( $file, $alt, $width, $height, $attrs = array() ) {
  * @param string $loading     Loading attribute value.
  */
 function university_logo( $extra_class = '', $loading = 'eager' ) {
-	$class   = trim( 'brand__logo-img ' . $extra_class );
+	$class = trim( 'brand__logo-img ' . $extra_class );
 	/* translators: %s: site name. */
 	$alt     = sprintf( __( '%s logo', 'university' ), get_bloginfo( 'name', 'display' ) );
 	$logo_id = (int) get_theme_mod( 'custom_logo' );
@@ -195,12 +195,12 @@ function university_primary_menu_fallback() {
  * Print a footer menu, or the given fallback links when no menu is assigned.
  *
  * @param string  $location  Menu location.
- * @param string  $class     Class of the wrapper <nav>.
+ * @param string  $nav_class Class of the wrapper <nav>.
  * @param string  $label     Accessible name of the <nav>.
  * @param array[] $fallbacks List of [ label, url ] used when the location is empty.
  */
-function university_footer_links( $location, $class, $label, $fallbacks ) {
-	printf( '<nav class="%1$s" aria-label="%2$s">', esc_attr( $class ), esc_attr( $label ) );
+function university_footer_links( $location, $nav_class, $label, $fallbacks ) {
+	printf( '<nav class="%1$s" aria-label="%2$s">', esc_attr( $nav_class ), esc_attr( $label ) );
 
 	if ( has_nav_menu( $location ) ) {
 		wp_nav_menu(
@@ -210,7 +210,7 @@ function university_footer_links( $location, $class, $label, $fallbacks ) {
 				'items_wrap'     => '%3$s',
 				'depth'          => 1,
 				'walker'         => new University_Flat_Links_Walker(),
-				'track_section'  => $class,
+				'track_section'  => $nav_class,
 			)
 		);
 	} else {
@@ -219,50 +219,12 @@ function university_footer_links( $location, $class, $label, $fallbacks ) {
 				'<a href="%1$s" data-track="%3$s">%2$s</a>',
 				esc_url( $link[1] ),
 				esc_html( $link[0] ),
-				program_track_attr( 'link', $link[0], $class, 'componentFooterLink' ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+				program_track_attr( 'link', $link[0], $nav_class, 'componentFooterLink' ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 			);
 		}
 	}
 
 	echo '</nav>';
-}
-
-/**
- * Walker that prints menu items as plain <a> tags (no <ul>/<li>), as the footer design uses.
- */
-class University_Flat_Links_Walker extends Walker_Nav_Menu {
-
-	/**
-	 * Start the element output.
-	 *
-	 * @param string   $output            Used to append additional content (passed by reference).
-	 * @param WP_Post  $data_object       Menu item data object.
-	 * @param int      $depth             Depth of menu item.
-	 * @param stdClass $args              An object of wp_nav_menu() arguments.
-	 * @param int      $current_object_id Optional. ID of the current menu item.
-	 */
-	public function start_el( &$output, $data_object, $depth = 0, $args = null, $current_object_id = 0 ) {
-		$target = $data_object->target ? ' target="' . esc_attr( $data_object->target ) . '" rel="noopener noreferrer"' : '';
-
-		$output .= sprintf(
-			'<a href="%1$s"%2$s%3$s data-track="%5$s">%4$s</a>',
-			esc_url( $data_object->url ),
-			$target,
-			in_array( 'current-menu-item', (array) $data_object->classes, true ) ? ' aria-current="page"' : '',
-			esc_html( $data_object->title ),
-			program_track_attr( 'link', $data_object->title, isset( $args->track_section ) ? $args->track_section : 'footer', 'componentFooterLink' ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
-		);
-	}
-
-	/**
-	 * Ends the element output (nothing to close for a flat link).
-	 *
-	 * @param string   $output      Used to append additional content (passed by reference).
-	 * @param WP_Post  $data_object Menu item data object.
-	 * @param int      $depth       Depth of menu item.
-	 * @param stdClass $args        An object of wp_nav_menu() arguments.
-	 */
-	public function end_el( &$output, $data_object, $depth = 0, $args = null ) {}
 }
 
 /**

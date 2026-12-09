@@ -88,7 +88,7 @@ function university_is_valid_academic_year( $value ) {
 		return false;
 	}
 
-	return (int) $matches[2] === ( (int) $matches[1] + 1 ) % 100;
+	return ( (int) $matches[1] + 1 ) % 100 === (int) $matches[2];
 }
 
 /**

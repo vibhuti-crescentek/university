@@ -155,7 +155,9 @@ function university_get_program_ids( $type_slug = '' ) {
 }
 
 /**
- * Print the reusable program card. Usable from any template:
+ * Print the reusable program card.
+ *
+ * Usable from any template:
  *
  *     university_program_card( $post_id );
  *     university_program_card( $post_id, array( 'heading_level' => 2 ) );

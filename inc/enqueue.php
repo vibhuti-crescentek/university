@@ -15,7 +15,7 @@ function university_enqueue_assets() {
 		'university-fonts',
 		'https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap',
 		array(),
-		null // Google Fonts ignores the version, so leave it off the URL.
+		null // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Google Fonts ignores the version, so leave it off the URL.
 	);
 
 	wp_enqueue_style(
