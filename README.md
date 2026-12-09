@@ -502,6 +502,9 @@ The removal also deletes each image's resized copies itself: on Windows, core's 
 | #36 | `feature/rest-listing-file` → `dev` | Listing REST route moved into `inc/rest-listing.php` |
 | #37 | `dev` → `uat` | Release 10: PR #36 |
 | #38 | `uat` → `main` | Release 10 to production |
+| #39 | `feature/plan-vs-actual-listing` → `dev` | Plan vs Actual row for the listing move |
+| #40 | `dev` → `uat` | Release 11: PR #39 |
+| #41 | `uat` → `main` | Release 11 to production |
 
 Every feature branch is kept on GitHub after merging, so the history of each step stays visible.
 
@@ -541,4 +544,5 @@ Estimates are from `TASK-UNDERSTANDING.md`. Actual times are elapsed time measur
 | 8 | Bonus | 1–2 h | ~10 min | Caching, JSON-LD, log cleanup and tests all done. |
 | — | Coding standards and log size cap | not planned | ~55 min | Release 4 (PRs #18–#20) on 9 Dec: WordPress Coding Standards clean-up and a daily log size cap. |
 | 9 | Demo data importer | not planned | ~50 min | Release 5 (PRs #21–#23), so reviewers can load the sample data without WP-CLI. The WXR import could not bring the images across to other hosts. |
-| | **Total** | **13–14 h** | **~9 h** | About 4 h less than planned, even with the two unplanned releases. Claude Code wrote most of the code; the steps after setup each took a fraction of the estimate. |
+| — | Listing REST route in its own file | not planned | ~6 min | Release 10 (PRs #36–#38): `GET /programs/v1/listing` moved unchanged into `inc/rest-listing.php`. |
+| | **Total** | **13–14 h** | **~9 h** | About 4 h less than planned, even with the three unplanned code releases. Claude Code wrote most of the code; the steps after setup each took a fraction of the estimate. |
