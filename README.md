@@ -490,6 +490,9 @@ The removal also deletes each image's resized copies itself: on Windows, core's 
 | #27 | `feature/ai-prompts-chatgpt` → `dev` | ChatGPT use in `AI-PROMPTS.md` |
 | #28 | `dev` → `uat` | Release 7: PR #27 |
 | #29 | `uat` → `main` | Release 7 to production |
+| #30 | `feature/sample-log` → `dev` | New 14-line sample log covering every tracked element |
+| #31 | `dev` → `uat` | Release 8: PR #30 |
+| #32 | `uat` → `main` | Release 8 to production |
 
 Every feature branch is kept on GitHub after merging, so the history of each step stays visible.
 
